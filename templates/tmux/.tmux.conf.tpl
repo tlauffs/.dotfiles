@@ -1,13 +1,11 @@
 # Smart pane switching with awareness of Vim splits.
 # See: https://github.com/christoomey/vim-tmux-navigator
-is_vim="ps -o state= -o comm= -t '#{pane_tty}'     | grep -iqE '^[^TXZ ]+ +(\S+\/)?g?(view|l?n?vim?x?|fzf)(diff)?$'"
-bind-key -n 'C-h' if-shell "$is_vim" 'send-keys C-h'  'select-pane -L'
-bind-key -n 'C-j' if-shell "$is_vim" 'send-keys C-j'  'select-pane -D'
-bind-key -n 'C-k' if-shell "$is_vim" 'send-keys C-k'  'select-pane -U'
-bind-key -n 'C-l' if-shell "$is_vim" 'send-keys C-l'  'select-pane -R'
-tmux_version='$(tmux -V | sed -En "s/^tmux ([0-9]+(.[0-9]+)?).*/\1/p")'
-if-shell -b '[ "$(echo "$tmux_version < 3.0" | bc)" = 1 ]'     "bind-key -n 'C-\\' if-shell \"$is_vim\" 'send-keys C-\\'  'select-pane -l'"
-if-shell -b '[ "$(echo "$tmux_version >= 3.0" | bc)" = 1 ]'     "bind-key -n 'C-\\' if-shell \"$is_vim\" 'send-keys C-\\\\'  'select-pane -l'"
+set -g @is_vim "ps -o state= -o comm= -t '#{pane_tty}' | grep -iqE '^[^TXZ ]+ +(\S+\/)?g?(view|l?n?vim?x?|fzf)(diff)?$'"
+bind-key -n 'C-h' if-shell '#{@is_vim}' 'send-keys C-h' 'select-pane -L'
+bind-key -n 'C-j' if-shell '#{@is_vim}' 'send-keys C-j' 'select-pane -D'
+bind-key -n 'C-k' if-shell '#{@is_vim}' 'send-keys C-k' 'select-pane -U'
+bind-key -n 'C-l' if-shell '#{@is_vim}' 'send-keys C-l' 'select-pane -R'
+bind-key -n 'C-\' if-shell '#{@is_vim}' 'send-keys C-\\' 'select-pane -l'
 
 bind-key -T copy-mode-vi 'C-h' select-pane -L
 bind-key -T copy-mode-vi 'C-j' select-pane -D
@@ -16,7 +14,7 @@ bind-key -T copy-mode-vi 'C-l' select-pane -R
 bind-key -T copy-mode-vi 'C-\' select-pane -l
 
 # use mouse
-set -g mouse off
+set -g mouse on
 
 set -g base-index 1
 set -g pane-base-index 1
@@ -34,6 +32,11 @@ bind r source ~/.config/tmux/tmux.conf
 
 #sessions
 bind-key h choose-session
+
+# workmux agent dashboard
+#
+bind-key g display-popup -b none -h 100% -w 100% -s 'bg=${THEME_BASE00},fg=${THEME_BASE05}' -S 'bg=${THEME_BASE00},fg=${THEME_BASE03}' -E "workmux dashboard"
+bind-key G run-shell "workmux sidebar"
 
 # pane splitting
 bind o split-window -h
@@ -76,3 +79,6 @@ set -g message-style bg=${THEME_BASE00},fg=${THEME_BASE0B}
 
 # Clock Mode Styling (When Showing the Clock in a Pane)
 set -g clock-mode-style 24
+
+# Use the active theme background in popups
+set -gw popup-style 'bg=${THEME_BASE00},fg=${THEME_BASE05}'

@@ -153,7 +153,9 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     # " vs base " = commits + diff since merge-base with origin/HEAD (or main/master)
     set -l preview 'r={1}
         h() { printf "\n\033[1;%sm── %s ──\033[0m\n" "$1" "$2"; }
-        d() { git -C "$r" diff --color=always "$@" | if command -v delta >/dev/null; then delta --paging=never --width=$FZF_PREVIEW_COLUMNS; else cat; fi; }
+        d() { git -C "$r" diff --color=always "$@" | if command -v delta >/dev/null; then
+            delta --paging=never --width=$FZF_PREVIEW_COLUMNS --line-numbers --side-by-side \
+                --syntax-theme=ansi --diff-so-fancy --hyperlinks; else cat; fi; }
         if [ "$FZF_PREVIEW_LABEL" = " vs base " ]; then
             b=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD)
             for c in origin/main origin/master main master; do

@@ -33,6 +33,10 @@ abbr .. 'cd ..'
 abbr ... 'cd ../..'
 abbr wm 'workmux'
 
+function workbench --wraps 'npx @schueco/workbench' --description 'workbench CLI via npx'
+    npx @schueco/workbench $argv
+end
+
 # Add Neovim to PATH
 set -Ux PATH /opt/nvim $PATH
 

@@ -158,7 +158,7 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
         case "$FZF_PREVIEW_LABEL" in *side-by-side*) sbs=--side-by-side;; *) sbs=;; esac
         d() { git -C "$r" diff --color=always "$@" | if command -v delta >/dev/null; then
             delta --paging=never --width=$FZF_PREVIEW_COLUMNS --line-numbers $sbs \
-                --syntax-theme=ansi --hyperlinks; else cat; fi; }
+                --syntax-theme=ansi; else cat; fi; }
         if case "$FZF_PREVIEW_LABEL" in *base*) true;; *) false;; esac; then
             b=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD)
             for c in origin/main origin/master main master; do

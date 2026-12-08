@@ -174,7 +174,7 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
         set -a binds 'ctrl-l:execute(lazygit -p {1})'
     end
 
-    set -l sel (fzf --ansi --reverse --height=80% \
+    set -l sel (fzf --ansi --reverse \
         --delimiter=\t --with-nth=2.. --with-shell='sh -c' \
         --prompt='repos> ' --header=$header \
         --preview=$preview --preview-window=right:60%:wrap \

@@ -102,7 +102,7 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     argparse h/help -- $argv; or return
     if set -q _flag_help
         echo "usage: gitf [PATH]  pick a git repo below PATH (default: .), cd on enter"
-        echo "keys:  ctrl-a all/dirty repos · ctrl-o changes/vs base branch · ctrl-s side-by-side · ctrl-d/u scroll preview · ctrl-l lazygit · esc cancel"
+        echo "keys:  ctrl-a all/dirty repos · ctrl-o changes/vs base branch · ctrl-s side-by-side · ctrl-f fullscreen preview · ctrl-d/u scroll preview · ctrl-l lazygit · esc cancel"
         return 0
     end
     if not type -q fzf
@@ -178,14 +178,15 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     set -l prompt 'dirty> '
     grep -q ● $list; or set prompt 'repos> '
 
-    set -l header '^a all · ^o base · ^s split · ^d/^u scroll'
+    set -l header '^a all · ^o base · ^s split · ^f full · ^d/^u scroll'
     set -l binds "start:reload:$show" \
         "ctrl-a:transform-prompt([ \"\$FZF_PROMPT\" = 'dirty> ' ] && echo 'repos> ' || echo 'dirty> ')+reload:$show" \
         'ctrl-o:transform-preview-label(echo "$FZF_PREVIEW_LABEL" | sed "s/changes/vs base/;t;s/vs base/changes/")+refresh-preview' \
         'ctrl-s:transform-preview-label(echo "$FZF_PREVIEW_LABEL" | sed "s/ · side-by-side//;t;s/ \$/ · side-by-side /")+refresh-preview' \
         'preview-scroll-up:preview-up+preview-up+preview-up+preview-up+preview-up' \
         'preview-scroll-down:preview-down+preview-down+preview-down+preview-down+preview-down' \
-        'ctrl-d:preview-half-page-down' 'ctrl-u:preview-half-page-up'
+        'ctrl-d:preview-half-page-down' 'ctrl-u:preview-half-page-up' \
+        'ctrl-f:change-preview-window(99%|)'
     if type -q lazygit
         set header "$header · ^l lazygit"
         set -a binds 'ctrl-l:execute(lazygit -p {1})'

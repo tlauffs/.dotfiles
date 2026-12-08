@@ -102,7 +102,7 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     argparse h/help -- $argv; or return
     if set -q _flag_help
         echo "usage: gitf [PATH]  pick a git repo below PATH (default: .), cd on enter"
-        echo "keys:  ctrl-a all/dirty repos · ctrl-o changes/vs base branch · ctrl-d/u scroll preview · ctrl-l lazygit · esc cancel"
+        echo "keys:  ctrl-a all/dirty repos · ctrl-o changes/vs base branch · ctrl-s side-by-side · ctrl-d/u scroll preview · ctrl-l lazygit · esc cancel"
         return 0
     end
     if not type -q fzf
@@ -149,14 +149,17 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
         'git -C "$1" status --porcelain=v2 --branch 2>/dev/null | awk -v r="$1" -v root="$GITF_ROOT" "$GITF_AWK"' _ \
         | sort -t\t -k1,1n -k2,2 | cut -f2- >$list
 
-    # Preview mode follows the preview label: " changes " = status + staged + unstaged,
-    # " vs base " = commits + diff since merge-base with origin/HEAD (or main/master)
+    # Preview state lives in the preview label:
+    #   " changes "  = status + staged + unstaged
+    #   " vs base "  = commits + diff since merge-base with origin/HEAD (or main/master)
+    #   "· side-by-side" suffix = delta side-by-side
     set -l preview 'r={1}
         h() { printf "\n\033[1;%sm── %s ──\033[0m\n" "$1" "$2"; }
+        case "$FZF_PREVIEW_LABEL" in *side-by-side*) sbs=--side-by-side;; *) sbs=;; esac
         d() { git -C "$r" diff --color=always "$@" | if command -v delta >/dev/null; then
-            delta --paging=never --width=$FZF_PREVIEW_COLUMNS --line-numbers --side-by-side \
+            delta --paging=never --width=$FZF_PREVIEW_COLUMNS --line-numbers $sbs \
                 --syntax-theme=ansi --diff-so-fancy --hyperlinks; else cat; fi; }
-        if [ "$FZF_PREVIEW_LABEL" = " vs base " ]; then
+        if case "$FZF_PREVIEW_LABEL" in *base*) true;; *) false;; esac; then
             b=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD)
             for c in origin/main origin/master main master; do
                 [ -z "$b" ] && git -C "$r" rev-parse -q --verify "$c" >/dev/null && b=$c
@@ -175,10 +178,11 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     set -l prompt 'dirty> '
     grep -q ● $list; or set prompt 'repos> '
 
-    set -l header 'enter: cd · ctrl-a: all/dirty repos · ctrl-o: changes/vs base · ctrl-d/u: scroll preview'
+    set -l header 'enter: cd · ctrl-a: all/dirty repos · ctrl-o: changes/vs base · ctrl-s: side-by-side · ctrl-d/u: scroll preview'
     set -l binds "start:reload:$show" \
         "ctrl-a:transform-prompt([ \"\$FZF_PROMPT\" = 'dirty> ' ] && echo 'repos> ' || echo 'dirty> ')+reload:$show" \
-        'ctrl-o:transform-preview-label([ "$FZF_PREVIEW_LABEL" = " vs base " ] && echo " changes " || echo " vs base ")+refresh-preview' \
+        'ctrl-o:transform-preview-label(echo "$FZF_PREVIEW_LABEL" | sed "s/changes/vs base/;t;s/vs base/changes/")+refresh-preview' \
+        'ctrl-s:transform-preview-label(echo "$FZF_PREVIEW_LABEL" | sed "s/ · side-by-side//;t;s/ \$/ · side-by-side /")+refresh-preview' \
         'preview-scroll-up:preview-up+preview-up+preview-up+preview-up+preview-up' \
         'preview-scroll-down:preview-down+preview-down+preview-down+preview-down+preview-down' \
         'ctrl-d:preview-half-page-down' 'ctrl-u:preview-half-page-up'

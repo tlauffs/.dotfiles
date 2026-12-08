@@ -96,3 +96,92 @@ function fzf_git_log_opts
     end
 end
 
+
+# gitf: fuzzy-pick a git repo in a multi-repo workspace and cd into it
+function gitf --description "Fuzzy-pick a nested git repo (status + diff preview) and cd into it"
+    argparse h/help -- $argv; or return
+    if set -q _flag_help
+        echo "usage: gitf [PATH]  pick a git repo below PATH (default: .), cd on enter"
+        echo "keys:  enter cd · ctrl-d toggle dirty only · ctrl-l lazygit · esc cancel"
+        return 0
+    end
+    if not type -q fzf
+        echo "gitf: fzf is required" >&2
+        return 1
+    end
+
+    set -l root (path resolve -- (string trim -r -c / -- (set -q argv[1]; and echo $argv[1]; or echo .)))
+    if not test -d $root
+        echo "gitf: not a directory: $root" >&2
+        return 1
+    end
+
+    # Find .git dirs/files (repos, worktrees, submodules), repo depth <= 4
+    set -l skip node_modules vendor .terraform dist build .cache
+    set -l repos
+    if type -q fd
+        set repos (fd --hidden --no-ignore --max-depth 5 --glob --prune \
+            --exclude={$skip} '.git' $root | path dirname)
+    else
+        set -l prune
+        for d in $skip
+            set -a prune -o -name $d
+        end
+        set repos (find $root -maxdepth 5 \( $prune[2..] \) -prune -o -name .git -prune -print | path dirname)
+    end
+    if test (count $repos) -eq 0
+        echo "gitf: no git repos found under $root" >&2
+        return 1
+    end
+
+    # One line per repo: <abs path> TAB <marker rel-path branch ↑ahead ↓behind ~changed ?untracked>
+    set -l awkprog '
+        /^# branch.head / { b = $3 }
+        /^# branch.ab /   { a = substr($3, 2) + 0; bh = substr($4, 2) + 0 }
+        /^[12u] /         { c++ }
+        /^\? /            { u++ }
+        END {
+            rel = (r == root) ? "." : substr(r, length(root) + 2)
+            s = "\033[36m" b "\033[0m"
+            if (a)  s = s " \033[32m↑" a "\033[0m"
+            if (bh) s = s " \033[31m↓" bh "\033[0m"
+            if (c)  s = s " \033[33m~" c "\033[0m"
+            if (u)  s = s " \033[35m?" u "\033[0m"
+            dirty = (c || u)
+            printf "%d\t%s\t%s %-40s %s\n", !dirty, r, (dirty ? "\033[31m●\033[0m" : " "), rel, s
+        }'
+    set -l list (mktemp)
+    # status for all repos in parallel, dirty first, then by path
+    printf '%s\0' $repos | GITF_ROOT=$root GITF_AWK=$awkprog xargs -0 -n1 -P8 sh -c \
+        'git -C "$1" status --porcelain=v2 --branch 2>/dev/null | awk -v r="$1" -v root="$GITF_ROOT" "$GITF_AWK"' _ \
+        | sort -t\t -k1,1n -k2,2 | cut -f2- >$list
+
+    # Preview: status, then staged and unstaged diff (through delta if available)
+    set -l color --color=always
+    set -l pipe cat
+    if type -q delta
+        set color --color=never
+        set pipe 'delta --paging=never --width=$FZF_PREVIEW_COLUMNS'
+    end
+    set -l preview "git -C {1} -c color.status=always status -sb
+        git -C {1} diff --cached --quiet || { printf '\n\033[1;32m── staged ──\033[0m\n'; git -C {1} diff --cached $color | $pipe; }
+        git -C {1} diff --quiet || { printf '\n\033[1;33m── unstaged ──\033[0m\n'; git -C {1} diff $color | $pipe; }"
+
+    set -l header 'enter: cd · ctrl-d: dirty only'
+    set -l binds "ctrl-d:transform:if [ \"\$FZF_PROMPT\" = 'dirty> ' ]; then echo 'change-prompt(repos> )+reload(cat $list)'; else echo 'change-prompt(dirty> )+reload(grep ● $list || true)'; fi"
+    if type -q lazygit
+        set header "$header · ctrl-l: lazygit"
+        set -a binds 'ctrl-l:execute(lazygit -p {1})'
+    end
+
+    set -l sel (fzf --ansi --reverse --height=80% \
+        --delimiter=\t --with-nth=2.. --with-shell='sh -c' \
+        --prompt='repos> ' --header=$header \
+        --preview=$preview --preview-window=right:60%:wrap \
+        --bind=$binds[1] --bind=$binds[2..] <$list)
+    rm -f $list
+
+    if test -n "$sel"
+        cd (string split -f1 \t -- $sel)
+    end
+end

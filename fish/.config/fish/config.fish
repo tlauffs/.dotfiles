@@ -184,7 +184,7 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
 
     set -l sel (fzf --ansi --reverse --delimiter=\t --with-nth=2.. --with-shell='sh -c' \
         --prompt=$prompt --header=$header --bind=$binds \
-        --preview=$preview --preview-window=right:60%:wrap --preview-label=' changes ' </dev/null)
+        --preview=$preview --preview-window=right:65%:wrap --preview-label=' changes ' </dev/null)
     rm -f $list
     if test -n "$sel"
         cd (string split -f1 \t -- $sel)

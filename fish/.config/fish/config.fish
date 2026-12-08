@@ -102,7 +102,8 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     argparse h/help -- $argv; or return
     if set -q _flag_help
         echo "usage: gitf [PATH]  pick a git repo below PATH (default: .), cd on enter"
-        echo "keys:  enter cd · ctrl-d toggle dirty only · ctrl-l lazygit · esc cancel"
+        echo "       starts with dirty repos only (all repos if none are dirty)"
+        echo "keys:  enter cd · ctrl-a all/dirty repos · ctrl-b changes/vs base branch · ctrl-l lazygit · esc cancel"
         return 0
     end
     if not type -q fzf
@@ -156,29 +157,60 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
         'git -C "$1" status --porcelain=v2 --branch 2>/dev/null | awk -v r="$1" -v root="$GITF_ROOT" "$GITF_AWK"' _ \
         | sort -t\t -k1,1n -k2,2 | cut -f2- >$list
 
-    # Preview: status, then staged and unstaged diff (through delta if available)
+    # Preview (sh), mode tracked by the preview label:
+    #   " changes " (default): status -sb, staged diff, unstaged diff
+    #   " vs base ":           commits + diff (incl. uncommitted) since merge-base with
+    #                          origin/HEAD (fallback origin/main, origin/master, main, master)
     set -l color --color=always
     set -l pipe cat
     if type -q delta
         set color --color=never
         set pipe 'delta --paging=never --width=$FZF_PREVIEW_COLUMNS'
     end
-    set -l preview "git -C {1} -c color.status=always status -sb
-        git -C {1} diff --cached --quiet || { printf '\n\033[1;32m── staged ──\033[0m\n'; git -C {1} diff --cached $color | $pipe; }
-        git -C {1} diff --quiet || { printf '\n\033[1;33m── unstaged ──\033[0m\n'; git -C {1} diff $color | $pipe; }"
+    set -l preview 'r={1}
+        h() { printf "\n\033[1;%sm── %s ──\033[0m\n" "$1" "$2"; }
+        if [ "$FZF_PREVIEW_LABEL" = " vs base " ]; then
+            b=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD)
+            if [ -z "$b" ]; then
+                for c in origin/main origin/master main master; do
+                    if git -C "$r" rev-parse -q --verify "$c" >/dev/null; then b=$c; break; fi
+                done
+            fi
+            [ -n "$b" ] || { echo "no base branch found (origin/HEAD, main, master)"; exit 0; }
+            mb=$(git -C "$r" merge-base "$b" HEAD) || { echo "no common history with $b"; exit 0; }
+            h 36 "commits since $b"
+            git -C "$r" log --oneline --color=always "$mb..HEAD"
+            h 36 "diff vs $b (incl. uncommitted)"
+            git -C "$r" diff __COLOR__ "$mb" | __PIPE__
+        else
+            git -C "$r" -c color.status=always status -sb
+            git -C "$r" diff --cached --quiet || { h 32 staged; git -C "$r" diff --cached __COLOR__ | __PIPE__; }
+            git -C "$r" diff --quiet || { h 33 unstaged; git -C "$r" diff __COLOR__ | __PIPE__; }
+        fi'
+    set preview (string replace -a -- __COLOR__ $color $preview | string replace -a -- __PIPE__ $pipe | string collect)
 
-    set -l header 'enter: cd · ctrl-d: dirty only'
-    set -l binds "ctrl-d:transform:if [ \"\$FZF_PROMPT\" = 'dirty> ' ]; then echo 'change-prompt(repos> )+reload(cat $list)'; else echo 'change-prompt(dirty> )+reload(grep ● $list || true)'; fi"
+    # Start with dirty repos only (all repos if none are dirty)
+    set -l prompt 'dirty> '
+    set -l input (grep ● $list | string collect)
+    if test -z "$input"
+        set prompt 'repos> '
+        set input (cat $list | string collect)
+    end
+
+    set -l header 'enter: cd · ctrl-a: all/dirty repos · ctrl-b: changes/vs base'
+    set -l binds \
+        "ctrl-a:transform:if [ \"\$FZF_PROMPT\" = 'dirty> ' ]; then echo 'change-prompt(repos> )+reload(cat $list)'; else echo 'change-prompt(dirty> )+reload(grep ● $list || true)'; fi" \
+        'ctrl-b:transform:if [ "$FZF_PREVIEW_LABEL" = " vs base " ]; then echo "change-preview-label( changes )+refresh-preview"; else echo "change-preview-label( vs base )+refresh-preview"; fi'
     if type -q lazygit
         set header "$header · ctrl-l: lazygit"
         set -a binds 'ctrl-l:execute(lazygit -p {1})'
     end
 
-    set -l sel (fzf --ansi --reverse \
+    set -l sel (printf '%s\n' $input | fzf --ansi --reverse \
         --delimiter=\t --with-nth=2.. --with-shell='sh -c' \
-        --prompt='repos> ' --header=$header \
-        --preview=$preview --preview-window=right:60%:wrap \
-        --bind=$binds[1] --bind=$binds[2..] <$list)
+        --prompt=$prompt --header=$header \
+        --preview=$preview --preview-window=right:60%:wrap --preview-label=' changes ' \
+        --bind=$binds)
     rm -f $list
 
     if test -n "$sel"

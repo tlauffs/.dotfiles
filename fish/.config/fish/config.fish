@@ -176,7 +176,9 @@ function gitf --description "Fuzzy-pick a nested git repo (status + diff preview
     set -l header 'enter: cd · ctrl-a: all/dirty repos · ctrl-o: changes/vs base'
     set -l binds "start:reload:$show" \
         "ctrl-a:transform-prompt([ \"\$FZF_PROMPT\" = 'dirty> ' ] && echo 'repos> ' || echo 'dirty> ')+reload:$show" \
-        'ctrl-o:transform-preview-label([ "$FZF_PREVIEW_LABEL" = " vs base " ] && echo " changes " || echo " vs base ")+refresh-preview'
+        'ctrl-o:transform-preview-label([ "$FZF_PREVIEW_LABEL" = " vs base " ] && echo " changes " || echo " vs base ")+refresh-preview' \
+        'preview-scroll-up:preview-up+preview-up+preview-up+preview-up+preview-up' \
+        'preview-scroll-down:preview-down+preview-down+preview-down+preview-down+preview-down'
     if type -q lazygit
         set header "$header · ctrl-l: lazygit"
         set -a binds 'ctrl-l:execute(lazygit -p {1})'

@@ -41,7 +41,7 @@ arch: sudo ./install/setup_hyprland_arch.sh
 - symlink dotfiles
 ```
 stow kitty wallpapers gtk waybar dunst rofi
-mv ~/.config/hypr/hyprland.conf ~/.config/hypr/hyprland_template.conf
+mv ~/.config/hypr/hyprland.lua ~/.config/hypr/hyprland_template.lua
 stow hyprland
 ```
 

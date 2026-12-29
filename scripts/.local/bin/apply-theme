@@ -55,12 +55,12 @@ done
 
 # --- Hyprland Specific Theming ---
 echo "  -> Applying theme to Hyprland config..."
-hyprland_conf_path="$DOTFILES_DIR/hyprland/.config/hypr/hyprland.conf"
+hyprland_conf_path="$DOTFILES_DIR/hyprland/.config/hypr/hyprland.lua"
 
 # Replace inactive border color
-sed -i "s/col.inactive_border = 0xff#[0-9a-fA-F]\{6\}/col.inactive_border = 0xff${THEME_BASE02//\#}/" "$hyprland_conf_path"
+sed -i "s/inactive_border = \"rgba([0-9a-fA-F]\{6\}ff)\"/inactive_border = \"rgba(${THEME_BASE02//\#}ff)\"/" "$hyprland_conf_path"
 # Replace active border color
-sed -i "s/col.active_border   = 0xff#[0-9a-fA-F]\{6\}/col.active_border   = 0xff${THEME_BASE08//\#}/" "$hyprland_conf_path"
+sed -i "s/active_border   = \"rgba([0-9a-fA-F]\{6\}ff)\"/active_border   = \"rgba(${THEME_BASE08//\#}ff)\"/" "$hyprland_conf_path"
 # --- End Hyprland Specific Theming ---
 
 # --- Post-theming actions for Hyprland session ---

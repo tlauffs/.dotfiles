@@ -1,5 +1,5 @@
 {
   "place": "none",
   "title": "Tmux prefix",
-  "overlay": { "kind": "popup", "at": "top", "offset": 4, "width": 340 }
+  "overlay": { "kind": "popup", "at": "top", "offset": 4, "width": 340, "frame": "none" }
 }

@@ -6,7 +6,7 @@ import { closeOverlay, focused, hc, nextCommand, props, run, theme } from "herdr
 // tmux's bind -r), h opens the go-to picker, s (tmux's choose-tree key) opens
 // the jump mod, [ (tmux's copy-mode key) opens the copy-mode mod. The tmux-prefix defaults (c % " x n z d) stay alongside them.
 // Only repeatable actions start a timer: the first key after Ctrl+B can take
-// as long as you like.
+// as long as you'd like.
 const REPEAT_MS = 500;
 const BINDINGS = [
   ["c", "New tab", "tab.new"],
@@ -116,15 +116,17 @@ export default class TmuxPrefix extends View {
 
   render() {
     const t = theme();
-    // Default is a slim strip so prefix mode barely shows itself; `?` expands
-    // the full binding list when the person wants to look something up.
+    // Default is a slim, quiet strip: muted ink, dim hint, 60% opacity, and
+    // mod.json's frame "none" drops the border/shadow — fast Ctrl+B pane/tab
+    // switching barely registers it. `?` expands the full binding list at full
+    // strength when the person wants to look something up.
     const all = this.all;
     const rows = all ? BINDINGS : BINDINGS.filter(([key]) => !["left", "right", "up", "down"].includes(key) && !/^\d$/.test(key));
     let v = v_flex().id("tmux-prefix").track_focus(this.handle)
       .on_key_down((e, cx) => this.key(e, cx))
-      .p(all ? 14 : 6).gap(8).bg(t.popover).text_color(t.foreground).text_size(12)
-      .child(h_flex().justify_between().child(div().font_semibold().child(this.repeat ? `Repeat · ${REPEAT_MS} ms` : "Ctrl+B · waiting for a key"))
-        .child(div().text_color(t.muted).child(all ? "Esc cancel · ^B send prefix" : "? bindings · Esc cancel")));
+      .p(all ? 14 : 4).gap(8).bg(t.popover).rounded(8).text_color(t.foreground).text_size(all ? 12 : 11).opacity(all ? 1 : 0.6)
+      .child(h_flex().justify_between().child(div().text_color(t.muted).child(this.repeat ? `Repeat · ${REPEAT_MS} ms` : "Ctrl+B · waiting for a key"))
+        .child(div().text_color(t.dim).child(all ? "Esc cancel · ^B send prefix" : "? bindings · Esc cancel")));
     if (all) {
       v = v
         .child(v_flex().h(280).min_h(0).overflow_y_scrollbar().children(rows.map(([key, label, , , repeatable]) =>

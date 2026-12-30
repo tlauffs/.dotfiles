@@ -4,7 +4,7 @@ import { closeOverlay, focused, hc, nextCommand, props, run, theme } from "herdr
 
 // Mirrors ~/.tmux.conf: o/p split, q close, H/J/K/L resize (repeatable, like
 // tmux's bind -r), h opens the go-to picker, s (tmux's choose-tree key) opens
-// the jump mod. The tmux-prefix defaults (c % " x n z d) stay alongside them.
+// the jump mod, [ (tmux's copy-mode key) opens the copy-mode mod. The tmux-prefix defaults (c % " x n z d) stay alongside them.
 // Only repeatable actions start a timer: the first key after Ctrl+B can take
 // as long as you like.
 const REPEAT_MS = 500;
@@ -19,6 +19,7 @@ const BINDINGS = [
   ["n", "Next tab", "tab.next"],
   ["h", "Go to a tab, space or agent", "mod.open", { name: "picker" }],
   ["s", "Jump to a space, tab or agent", "mod.open", { name: "jump" }],
+  ["[", "Copy mode (nvim over the scrollback)", "mod.open", { name: "copy-mode" }],
   ["H", "Resize left", "pane.resize", { direction: "left" }, true],
   ["J", "Resize down", "pane.resize", { direction: "down" }, true],
   ["K", "Resize up", "pane.resize", { direction: "up" }, true],

@@ -107,6 +107,44 @@ Lasting personal notes only; Herdr never overwrites this file.
   `herdr-app do "mod.open:jump"` (toggles). `h` in the prefix popup still
   opens the old `picker` (type-to-filter) — both go-to styles coexist.
 
+## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
+
+- Source: https://github.com/zamonia500/herdr-copy-mode (cloned to `/tmp`,
+  recipe read, every file audited against its disclosure: runs `sh`, `hc`,
+  `nvim`, `base64`, `tr`, `herdr-app`; reads the focused terminal's
+  scrollback via `hc read`; writes the system clipboard via OSC 52; no
+  network). Installed as-is: `copy-mode.sh`, `copy-mode.vim`, `main.js`,
+  `mod.json`; `RECIPE.md` and `preview.png` excluded per install rules.
+- Its `keys.json` was NOT merged: the suggested global `ctrl-shift-x` is
+  already `pane.close` here (same treatment as the other two mods).
+- Open with leader `[` (`ctrl+b`, then `[`) — tmux's `prefix+[` muscle
+  memory. Ad hoc: `herdr-app do "mod.open:copy-mode"`.
+- How it works: opens a "copy mode" tab running
+  `sh -c copy-mode.sh <source-terminal> <source-tab>`. The script snapshots
+  the focused terminal's scrollback (`hc read`) into a temp file, opens
+  `nvim -R -S copy-mode.vim <snapshot>` (read-only, cursor at end).
+  `q` = `:qa!`: the script deletes the snapshot and, detached, kills the
+  copy terminal and re-selects the source tab. Visual-mode `y`/`Y` yanks
+  write to the system clipboard via OSC 52.
+- Two local fixes were needed for it to actually launch:
+  1. `copy-mode.sh`: added an explicit `PATH` export. The app launches it
+     via `sh -c` (non-interactive, no login PATH), so `hc` was not found
+     without this.
+  2. `bash/.bashrc` (outside this package): the `exec fish` handoff now
+     checks `[ -z "$1" ]`. herdr wraps `terminal.open` commands as
+     `bash -ic '…' cmd…`, and the unconditional exec replaced bash before
+     the command ever started — copy-mode never launched (and every
+     `terminal.open` with a command was broken). Bare `bash` still hands
+     over to fish.
+- Verified end-to-end 2026-12-30: `ctrl+b [` opens the snapshot tab, `q`
+  closes it and returns to the source tab (tested by hand). The mod's
+  cleanup kills `$HC_TERMINAL_ID`, verified to be the copy terminal's own
+  id, never the source terminal. `herdr-app check mods/copy-mode` passes;
+  its `mod.json` is a no-op overlay (`place: "none"`).
+- Minor known quirk: `herdr-app do terminal.send_key --keys q` does not
+  reliably trigger the mapping (physical `q` works fine); harmless in
+  practice since copy mode is always driven from the keyboard.
+
 ## Not stowed (app-managed, do not symlink)
 
 `settings.json`, `view.json`, `window.json`, `seen.json`, `shared.json`,

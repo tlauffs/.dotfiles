@@ -63,17 +63,44 @@ Lasting personal notes only; Herdr never overwrites this file.
   mapped to the base16 convention the terminal themes use (`themes/*.sh`,
   see `templates/kitty/.config/kitty/kitty.conf.tpl`): fg BASE05, bg BASE00,
   selection BASE02, cursor BASE05, brights ending in BASE07.
-- Switcher: `scripts/.local/bin/herdr-theme` (stowed, package `scripts/`).
-  `herdr-theme <name>` applies it via `app.theme:<name>`; bare `herdr-theme`
-  opens a rofi dmenu picker with seven ANSI dots per theme — same shape as
-  hyprland's `change_theme_rofi.sh`. Lists the package's themes plus the
-  built-in presets `graphite`, `ink`, `moss`, `paper`.
+- Switcher: `scripts/.local/bin/herdr-theme` — REMOVED by the user 2026-12-30
+  (was: `herdr-theme <name>` applied via `app.theme:<name>`; bare invocation
+  opened a rofi picker with seven ANSI dots per theme, listing the package's
+  themes plus built-ins `graphite`, `ink`, `moss`, `paper`). If a switcher is
+  wanted again, ask first — the deletion may be deliberate. Applying a theme
+  still works via `herdr-app do "app.theme:catppuccin"`.
 - The pick persists: Herdr stores it as a light/dark pair in
   `layouts/.state/<layout>.json` (app-managed, not stowed) and survives
   restarts. The theme picker overrides whatever the layout file says.
 - Observed: panes occasionally tint toward the theme's accent color — that is
   the pane focus/attention veil, not a theme bug. Verified catppuccin renders
   uniform `#1e1e2e` pane chrome on the `main` layout.
+
+## jump mod (installed 2026-12-30)
+
+- Source: third-party `CodeyPacker/herdr-mods` (folder `jump/`) — a vimium-style
+  "jump to" picker for spaces, tabs and agents, meant as a replacement for the
+  built-in `picker` mod. Installed as `mods/jump/` (main.js, mod.json, kit/;
+  RECIPE.md, README.md, previews and logos intentionally not copied, per
+  AGENTS.md install rules). Stowed in package `herdr-app/`.
+- Popup: top overlay, ~90% width/height, title "Jump to...". Sections: Spaces,
+  Tabs (with per-tab program names), Agents (with status dots). Every row gets
+  a letter badge (home row first, pairs when crowded); typing the letters jumps
+  there and closes. `j`/`k` or arrows move, enter goes, esc clears/closes.
+  `,` opens a settings panel (toggle/rebind each shortcut key); `shift-r` in
+  the popup assigns a letter to the selected row.
+- Letters can be pinned in `~/.config/herdr-app/hints.json` (the mod reads it
+  via readTextFile and writes it when you use shift-r):
+  `{"spaces": {"Logos": "l"}, "tabs": {"Code": "c"}, "spaceColor": "ansi3"}`.
+  The file does not exist yet — letters are auto-assigned until you pin some.
+- Disclosure (audited, all 15 files read): no network, no `exec`/`hc`. File
+  access is limited to reading/writing `hints.json` above; its own settings go
+  to app-localStorage/shared state. Runs: tab.select, space.select, agent.focus,
+  tab.new, space.new, tab.rename, space.rename, and tab.close (confirmed —
+  `x` in the popup closes the selected tab with no confirmation prompt).
+- Key binding: PENDING — the mod ships `ctrl-shift-k` → `mod.open:jump`, but
+  that key is already `mod.open:picker` in keys.json. Not merged yet; awaiting
+  the user's choice (replace picker, or use a free key such as ctrl-shift-j).
 
 ## Not stowed (app-managed, do not symlink)
 

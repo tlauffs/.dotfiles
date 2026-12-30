@@ -53,9 +53,28 @@ Lasting personal notes only; Herdr never overwrites this file.
   rewritten. Keep the file present (symlink is fine); never delete-then-stow it —
   use `stow --adopt` or keep the symlink in place.
 
+## Themes (catppuccin added 2026-12-30)
+
+- `themes/catppuccin.json` (stowed, package `herdr-app/`): Catppuccin Mocha
+  mapped to the base16 convention the terminal themes use (`themes/*.sh`,
+  see `templates/kitty/.config/kitty/kitty.conf.tpl`): fg BASE05, bg BASE00,
+  selection BASE02, cursor BASE05, brights ending in BASE07.
+- Switcher: `scripts/.local/bin/herdr-theme` (stowed, package `scripts/`).
+  `herdr-theme <name>` applies it via `app.theme:<name>`; bare `herdr-theme`
+  opens a rofi dmenu picker with seven ANSI dots per theme — same shape as
+  hyprland's `change_theme_rofi.sh`. Lists the package's themes plus the
+  built-in presets `graphite`, `ink`, `moss`, `paper`.
+- The pick persists: Herdr stores it as a light/dark pair in
+  `layouts/.state/<layout>.json` (app-managed, not stowed) and survives
+  restarts. The theme picker overrides whatever the layout file says.
+- Observed: panes occasionally tint toward the theme's accent color — that is
+  the pane focus/attention veil, not a theme bug. Verified catppuccin renders
+  uniform `#1e1e2e` pane chrome on the `main` layout.
+
 ## Not stowed (app-managed, do not symlink)
 
 `settings.json`, `view.json`, `window.json`, `seen.json`, `shared.json`,
-`installed.json`, `update-notes*`, `data/`, `frame/`, `layouts/`, `themes/`,
-`icons/`, `telemetry/`, the shipped mods, and the generated `*.d.ts` files —
+`installed.json`, `update-notes*`, `data/`, `frame/`, `layouts/`, `themes/`
+(except the stowed `themes/catppuccin.json` symlink), `icons/`, `telemetry/`,
+the shipped mods, and the generated `*.d.ts` files —
 Herdr rewrites or atomically renames these, which would break symlinks.

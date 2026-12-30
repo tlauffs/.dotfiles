@@ -63,6 +63,7 @@ otherwise list of packages:
 - unzip
 - gcc
 - herdr
+- herdr-app (desktop app; `herdr-theme` switches its theme)
 
 ### Other Packages
 - just

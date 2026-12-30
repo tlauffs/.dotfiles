@@ -1,0 +1,62 @@
+#!/bin/bash
+# Switch the Herdr app's theme, mirroring apply-theme / change_theme_rofi.sh
+# for the desktop app: `herdr-theme <name>` applies directly, bare
+# `herdr-theme` opens a rofi picker with color dots.
+#
+# Themes live in the stowed herdr-app package (one JSON per theme); app.theme
+# accepts those names plus the built-in presets (graphite, ink, moss, paper).
+
+HERDR_THEMES_DIR="$HOME/.dotfiles/herdr-app/.config/herdr-app/themes"
+# Built-in presets app.theme knows without a JSON file of their own.
+BUILTIN="graphite ink moss paper"
+
+apply_theme() {
+  local name="$1"
+  if [ ! -f "$HERDR_THEMES_DIR/$name.json" ]; then
+    case " $BUILTIN " in
+      *" $name "*) ;;
+      *)
+        echo "Error: theme '$name' not found at '$HERDR_THEMES_DIR/$name.json'"
+        echo "Available themes:"
+        find "$HERDR_THEMES_DIR" -name '*.json' -exec basename {} .json \;
+        echo "Built-ins: $BUILTIN"
+        exit 1
+        ;;
+    esac
+  fi
+  herdr-app do "app.theme:$name"
+}
+
+if [ -n "$1" ]; then
+  apply_theme "$1"
+  exit 0
+fi
+
+# --- rofi picker (same shape as change_theme_rofi.sh) ---
+names=()
+max_len=0
+for theme_file in "$HERDR_THEMES_DIR"/*.json; do
+  theme_name=$(basename "$theme_file" .json)
+  if ((${#theme_name} > max_len)); then
+    max_len=${#theme_name}
+  fi
+done
+
+while IFS= read -r theme_file; do
+  theme_name=$(basename "$theme_file" .json)
+  # Seven dots: red, green, yellow, blue, magenta, cyan, white (ansi 1-7).
+  dots=""
+  for color in $(jq -r '.ansi[1:8][]' "$theme_file" 2>/dev/null); do
+    dots="$dots<span foreground=\"$color\">●</span> "
+  done
+  padded_name=$(printf "%-${max_len}s" "$theme_name")
+  names+=("$padded_name  $dots")
+done < <(find "$HERDR_THEMES_DIR" -maxdepth 1 -type f -name "*.json" | sort)
+
+menu=$(printf '%s\n' "${names[@]}"; printf '%s\n' $BUILTIN)
+theme_choice=$(echo -e "$menu" | rofi -dmenu -markup-rows -p "Select Herdr Theme")
+
+if [ -n "$theme_choice" ]; then
+  selected_theme_name=$(echo "$theme_choice" | awk '{print $1}')
+  apply_theme "$selected_theme_name"
+fi

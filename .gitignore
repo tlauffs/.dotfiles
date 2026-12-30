@@ -18,3 +18,8 @@ scripts/.local/bin/sqlit-tui
 scripts/.local/bin/poetry
 
 scripts/.local/bin/omp
+
+# App-generated mod tooling (Herdr writes/rewrites these; do not track).
+# Stowed mod dirs are symlinks into this repo, so the app writes through them.
+herdr-app/.config/herdr-app/mods/*/gpui-kit.d.ts
+herdr-app/.config/herdr-app/mods/*/herdr.d.ts

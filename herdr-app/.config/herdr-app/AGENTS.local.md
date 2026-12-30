@@ -27,6 +27,10 @@ Lasting personal notes only; Herdr never overwrites this file.
     cover them: prev/next tab = ctrl-pageup/down, ctrl-shift-tab, alt-[/];
     space prev/next = ctrl-shift-pageup/down; focus left = alt-h, left arrow.
   After a repeatable action there is 500 ms to repeat without re-pressing Ctrl+B.
+  - Popup look (changed 2026-12-30): slim strip by default — one muted line at
+    the top edge (`mod.json`: at top, offset 4, width 340, no fixed height so
+    it auto-sizes; `?` expands the full binding list and the popup grows with
+    it). Hot-reload dismisses an open popup, so edit-then-reopen to see changes.
 - Trade-off (accepted): Ctrl+B no longer reaches terminal programs — shell loses
   readline backward-char; tmux-in-terminal is gone anyway (tmux abandoned).
   `Ctrl+B Ctrl+B` still sends a literal ^B through.

@@ -145,39 +145,18 @@ Lasting personal notes only; Herdr never overwrites this file.
   reliably trigger the mapping (physical `q` works fine); harmless in
   practice since copy mode is always driven from the keyboard.
 
-## Auto Title (`mods/auto-title/`) — installer popup for tab auto-naming
+## Auto Title — REMOVED 2026-12-30
 
-- Source: https://github.com/kryptamine/herdr-auto-title, `mod/` folder
-  (cloned to `/tmp`; recipe read, all six mod files audited: `main.js`,
-  `service.js`, `mod.json`, `install.sh`, `install.cmd`, `install.ps1`).
-  `RECIPE.md`/`preview.png` excluded per install rules.
-- What it is: NOT the naming engine — an installer/updater popup for the
-  standalone Go daemon `herdr-auto-title`, which renames tabs from the git
-  branch, running process, or agent session topic (Claude Code/Codex/Pi/
-  Grok/Hermes). No LLM; titles stay on the machine; manually renamed tabs
-  keep your name.
-- Disclosure (audited): network — `install.sh` curls the release binary +
-  `SHA256SUMS` from GitHub releases (v0.27.0), and the service pings GitHub
-  for newer releases; programs — popup `exec`s `sh` and the installed copy
-  (`desktop status`/`desktop install`), `install.sh` runs `uname`, `curl`,
-  `awk`, `sha256sum`, `chmod`, then the binary only after its checksum
-  matches; files — staging under `appHome()/data/`, copy at
-  `~/.local/share/herdr-auto-title/`, a systemd user service, and the daemon
-  reads agent transcripts (`~/.claude`, `~/.codex`, `~/.pi`, …).
-- Key: `cmd-alt-t` → `mod.open:auto-title`, merged into `global` (was free).
-  No name clash, so no rename; `service.js` hard-codes
-  `mods/auto-title/install.sh`, so the name must not change anyway. No
-  layout changes (`place: "none"`).
-- Setup notes: the recipe's `zsh -lic` wrapper note is macOS-only; on Linux
-  it is `bash -ic`, which the `.bashrc` fish-guard fix (commit 8ac30851)
-  already makes work. `showHere()` avoids remote spaces before opening the
-  install tab (this machine has a remote `root` space).
-- The install itself is a user action: open the popup (`cmd-alt-t` or
-  `herdr-app do mod.open --name auto-title`), press **Install 0.27.0**; it
-  downloads, checksum-verifies, and `desktop install`s, which sets up the
-  systemd user service. Uninstall by hand: `<copy> desktop uninstall`.
-- `herdr-app check mods/auto-title` passes 2026-12-30 (the `sh` exec WARN
-  is the documented copy-locating probe in `service.js`).
+Was installed (kryptamine/herdr-auto-title, `mod/` folder, v0.27.0: an
+installer popup for a Go daemon that auto-names tabs from git branch,
+running process, or agent session topic) and fully removed the same day:
+a perma-running daemon for tab names felt like more machine than the job
+needs. Uninstalled with the binary's own
+`desktop uninstall` (service, unit file and copy all gone), mod folder,
+`cmd-alt-t` key and empty staging dir removed; nothing of it remains on
+this machine. Tabs keep the names Herdr gives them, and manual renames
+stay yours. To re-add: the repo's `mod/` folder installs the same way
+(see git history for the original audit + disclosure, commit 53a154d5).
 
 ## Not stowed (app-managed, do not symlink)
 

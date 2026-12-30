@@ -31,7 +31,6 @@ abbr mv "mv -i"
 abbr mkdir "mkdir -p"
 abbr .. 'cd ..'
 abbr ... 'cd ../..'
-abbr wm 'workmux'
 
 function workbench --wraps 'npx @schueco/workbench' --description 'workbench CLI via npx'
     npx @schueco/workbench $argv

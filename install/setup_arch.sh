@@ -59,15 +59,9 @@ fi
 echo "Installing Fish shell..."
 sudo pacman -S fish
 
-# Install workmux
-printf 'Installing workmux\n'
-curl -fsSL https://raw.githubusercontent.com/raine/workmux/main/scripts/install.sh | bash
-
-# Docker for workmux sandboxing
-printf 'Installing Docker\n'
-sudo pacman -S docker docker-compose
-sudo systemctl enable --now docker
-sudo usermod -aG docker "$USER"
+# install herdr
+echo "Installing herdr"
+curl -fsSL https://herdr.dev/install.sh | sh
 
 # Git aliases
 echo "Configuring Git aliases..."

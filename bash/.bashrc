@@ -30,8 +30,11 @@ if ! shopt -oq posix; then
   [ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
 fi
 
+# hand over to fish, but not when bash was handed a command to run:
+# herdr wraps terminal.open commands in `bash -ic '…' cmd…', and the
+# exec would replace bash before the command ever starts.
 case $- in
-    *i*) exec fish ;;
+    *i*) [ -z "$1" ] && exec fish ;;
 esac
 
 # add .local/bin to path

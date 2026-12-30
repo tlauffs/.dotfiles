@@ -13,11 +13,20 @@ Lasting personal notes only; Herdr never overwrites this file.
   - `global.ctrl-b` and `terminal.ctrl-b` → `mod.open:tmux-prefix`
   - `mod:tmux-prefix.ctrl-b` → `tmux-prefix.send-prefix` (literal ^B pass-through)
 - Behavior: Ctrl+B opens a popup ("waiting for a key", no timeout) that captures
-  the next raw key. tmux-default bindings: `%` split right, `"` split down,
-  `c` new tab, `x` close pane, `n`/`p` tabs next/prev, `1–9,0` select tab (0=10),
-  `hjkl`/arrows focus pane (repeatable), `J`/`K` space next/prev (repeatable),
-  `z` zoom pane, `d` minimize window, `?` all bindings, Esc cancels. After a
-  repeatable action there is 500 ms to repeat without re-pressing Ctrl+B.
+  the next raw key. Mirrors ~/.tmux.conf on top of the mod's tmux defaults
+  (customized 2026-07-17 in main.js):
+  - `o`/`%` split right · `p`/`"` split down · `q`/`x` close pane · `c` new tab
+  - `h` go to a tab, space or agent (opens the `picker` mod — tmux's
+    choose-session equivalent)
+  - `H`/`J`/`K`/`L` resize pane left/down/up/right, repeatable, 40 px per
+    press (≈ tmux's 5 cells) — the app equivalent of tmux's `bind -r`
+  - `j`/`k`/`l` + arrows focus pane (repeatable) · `z` zoom · `d` minimize
+  - `n` next tab · `1–9,0` select tab (0=10) · `?` all bindings · Esc cancel
+  - Dropped from mod defaults: `p` as previous tab and `J`/`K` as space
+    next/prev (both now split/resize, per tmux.conf). Fallbacks that still
+    cover them: prev/next tab = ctrl-pageup/down, ctrl-shift-tab, alt-[/];
+    space prev/next = ctrl-shift-pageup/down; focus left = alt-h, left arrow.
+  After a repeatable action there is 500 ms to repeat without re-pressing Ctrl+B.
 - Trade-off (accepted): Ctrl+B no longer reaches terminal programs — shell loses
   readline backward-char; tmux-in-terminal is gone anyway (tmux abandoned).
   `Ctrl+B Ctrl+B` still sends a literal ^B through.
@@ -25,12 +34,14 @@ Lasting personal notes only; Herdr never overwrites this file.
   to the terminal (pass-through + repeat replay). No network access; it reads no
   files outside its own folder.
 - Customization points: `BINDINGS` array and `REPEAT_MS` at the top of
-  `mods/tmux-prefix/main.js`. Ideas not yet applied:
-  - tmux-personal splits `o`/`p` instead of `%`/`"` (note: `p` is currently
-    "previous tab" in the mod — one has to give).
-  - pane resize binds: the recipe claims Herdr has no pane-resize command, but
-    this build exposes `pane.resize` (direction/pane/px, default 40) — addable
-    to BINDINGS. Note `J`/`K` are taken by space next/prev.
+  `mods/tmux-prefix/main.js`. Applied 2026-07-17: tmux-personal `o`/`p`
+  splits, `q` close, `H/J/K/L` resize (repeatable), `h` picker (the recipe's
+  claim that this build has no pane-resize is outdated — `pane.resize`
+  exists: direction/pane/px).
+  Deferred: workmux `g`/`G` (tmux-popup-specific); `r` reload (no app
+  equivalent — mods and keys.json apply live); bare `C-hjkl` pane nav
+  (can't mirror: would eat terminal input; prefix hjkl/arrows + alt-hjkl
+  cover it).
 - Stowed (2026-07-17) as dotfiles package `herdr-app/`: holds `keys.json`,
   `AGENTS.local.md`, and `mods/tmux-prefix/` (main.js, mod.json, jsconfig.json);
   `~/.config/herdr-app/...` are now symlinks into the repo. The generated

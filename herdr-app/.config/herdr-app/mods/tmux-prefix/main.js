@@ -2,17 +2,25 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { closeOverlay, focused, hc, nextCommand, props, run, theme } from "herdr";
 
-// Edit these two things to make the example yours. Only repeatable actions
-// start a timer: the first key after Ctrl+B can take as long as you like.
+// Mirrors ~/.tmux.conf: o/p split, q close, H/J/K/L resize (repeatable, like
+// tmux's bind -r), h opens the go-to picker. The tmux-prefix defaults
+// (c % " x n z d) stay alongside them. Only repeatable actions start a timer:
+// the first key after Ctrl+B can take as long as you like.
 const REPEAT_MS = 500;
 const BINDINGS = [
   ["c", "New tab", "tab.new"],
+  ["o", "Split right", "pane.split", { direction: "right" }],
   ["%", "Split right", "pane.split", { direction: "right" }],
+  ["p", "Split down", "pane.split", { direction: "down" }],
   ['"', "Split down", "pane.split", { direction: "down" }],
+  ["q", "Close pane", "pane.close"],
   ["x", "Close pane", "pane.close"],
   ["n", "Next tab", "tab.next"],
-  ["p", "Previous tab", "tab.prev"],
-  ["h", "Focus left", "pane.go", { direction: "left" }, true],
+  ["h", "Go to a tab, space or agent", "mod.open", { name: "picker" }],
+  ["H", "Resize left", "pane.resize", { direction: "left" }, true],
+  ["J", "Resize down", "pane.resize", { direction: "down" }, true],
+  ["K", "Resize up", "pane.resize", { direction: "up" }, true],
+  ["L", "Resize right", "pane.resize", { direction: "right" }, true],
   ["j", "Focus down", "pane.go", { direction: "down" }, true],
   ["k", "Focus up", "pane.go", { direction: "up" }, true],
   ["l", "Focus right", "pane.go", { direction: "right" }, true],
@@ -20,8 +28,6 @@ const BINDINGS = [
   ["down", "Focus down", "pane.go", { direction: "down" }, true],
   ["up", "Focus up", "pane.go", { direction: "up" }, true],
   ["right", "Focus right", "pane.go", { direction: "right" }, true],
-  ["J", "Next space", "space.next", {}, true],
-  ["K", "Previous space", "space.prev", {}, true],
   ["z", "Zoom pane", "pane.zoom"],
   ["d", "Minimize window", "window.minimize"],
   ...Array.from({ length: 10 }, (_, i) => [String(i), `Tab ${i === 0 ? 10 : i}`, "tab.select", { index: i === 0 ? 10 : i }]),

@@ -104,8 +104,8 @@ hl.config({
         border_size = 1,
         layout      = "master",
         col = {
-            inactive_border = "rgba(44445Aff)",
-            active_border   = "rgba(C34043ff)",
+            inactive_border = "rgba(313244ff)",
+            active_border   = "rgba(f38ba8ff)",
         },
     },
 
@@ -197,7 +197,10 @@ hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/clip_rofi.sh"))
 
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/awww.sh"))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("pkill waybar && hyprctl dispatch exec waybar"))
+hl.bind(mainMod .. " + SHIFT + W", function()
+    hl.exec_cmd("pkill waybar")
+    hl.exec_cmd("waybar")
+end)
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("hyprlock"))
 
 -- Change focus

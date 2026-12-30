@@ -130,7 +130,10 @@ if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
   sleep 0.3s
   # Reload Waybar
   echo "    -> Reloading Waybar..."
-  pkill waybar && hyprctl dispatch exec waybar
+  # Restart waybar (hyprctl dispatch exec doesn't work with the Lua config,
+  # so launch it directly; setsid detaches it from this script)
+  pkill waybar
+  setsid waybar >/dev/null 2>&1 &
 
   sleep 1s
   # Switch back to original workspaces on each monitor

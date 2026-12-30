@@ -3,9 +3,10 @@ import { v_flex, h_flex } from "gpui-base";
 import { closeOverlay, focused, hc, nextCommand, props, run, theme } from "herdr";
 
 // Mirrors ~/.tmux.conf: o/p split, q close, H/J/K/L resize (repeatable, like
-// tmux's bind -r), h opens the go-to picker. The tmux-prefix defaults
-// (c % " x n z d) stay alongside them. Only repeatable actions start a timer:
-// the first key after Ctrl+B can take as long as you like.
+// tmux's bind -r), h opens the go-to picker, s (tmux's choose-tree key) opens
+// the jump mod. The tmux-prefix defaults (c % " x n z d) stay alongside them.
+// Only repeatable actions start a timer: the first key after Ctrl+B can take
+// as long as you like.
 const REPEAT_MS = 500;
 const BINDINGS = [
   ["c", "New tab", "tab.new"],
@@ -17,6 +18,7 @@ const BINDINGS = [
   ["x", "Close pane", "pane.close"],
   ["n", "Next tab", "tab.next"],
   ["h", "Go to a tab, space or agent", "mod.open", { name: "picker" }],
+  ["s", "Jump to a space, tab or agent", "mod.open", { name: "jump" }],
   ["H", "Resize left", "pane.resize", { direction: "left" }, true],
   ["J", "Resize down", "pane.resize", { direction: "down" }, true],
   ["K", "Resize up", "pane.resize", { direction: "up" }, true],

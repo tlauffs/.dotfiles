@@ -18,6 +18,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   - `o`/`%` split right · `p`/`"` split down · `q`/`x` close pane · `c` new tab
   - `h` go to a tab, space or agent (opens the `picker` mod — tmux's
     choose-session equivalent)
+  - `s` jump to a space, tab or agent (opens the `jump` mod — tmux's
+    choose-tree key; added 2026-12-30)
   - `H`/`J`/`K`/`L` resize pane left/down/up/right, repeatable, 40 px per
     press (≈ tmux's 5 cells) — the app equivalent of tmux's `bind -r`
   - `j`/`k`/`l` + arrows focus pane (repeatable) · `z` zoom · `d` minimize
@@ -98,9 +100,12 @@ Lasting personal notes only; Herdr never overwrites this file.
   to app-localStorage/shared state. Runs: tab.select, space.select, agent.focus,
   tab.new, space.new, tab.rename, space.rename, and tab.close (confirmed —
   `x` in the popup closes the selected tab with no confirmation prompt).
-- Key binding: PENDING — the mod ships `ctrl-shift-k` → `mod.open:jump`, but
-  that key is already `mod.open:picker` in keys.json. Not merged yet; awaiting
-  the user's choice (replace picker, or use a free key such as ctrl-shift-j).
+- Key binding: the leader — `ctrl+b` then `s` in the tmux-prefix popup
+  (tmux's choose-tree muscle memory; binding added 2026-12-30). No flat
+  global binding: the mod's shipped `ctrl-shift-k` → `mod.open:jump` was NOT
+  merged (that key is `mod.open:picker` here, left alone). Ad hoc:
+  `herdr-app do "mod.open:jump"` (toggles). `h` in the prefix popup still
+  opens the old `picker` (type-to-filter) — both go-to styles coexist.
 
 ## Not stowed (app-managed, do not symlink)
 

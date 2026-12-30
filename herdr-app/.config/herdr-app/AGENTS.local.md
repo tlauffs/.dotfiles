@@ -20,6 +20,19 @@ Lasting personal notes only; Herdr never overwrites this file.
     choose-session equivalent)
   - `s` jump to a space, tab or agent (opens the `jump` mod — tmux's
     choose-tree key; added 2026-12-30)
+  - `b` toggle the sidebar (`layout.toggle {id: "sidebar"}`; no tmux.conf
+    equivalent — added 2026-12-30; same action as the global `ctrl-shift-b`)
+  - `g` open/close the git changes panel (selects `changes` in the
+    `panel-body` stack and shows `panel`, or hides `panel` when changes is
+    already showing — the tabs mod's panel-button logic; a plain
+    `layout.toggle {id: "changes"}` would only flip the stack between
+    files and changes; implemented as a function entry in BINDINGS —
+    added 2026-12-30; no key existed before, and tmux.conf's `g`/`G`
+    workmux binds stay deferred)
+  - `w` worktree hub (opens the `wt` mod — lists the focused repo's
+    checkouts, opens the built-in worktree dialogs for new/open/remove,
+    plus `git worktree prune`; added 2026-12-30 — the workmux `g` slot
+    moved to `w` once `g` went to the changes panel)
   - `H`/`J`/`K`/`L` resize pane left/down/up/right, repeatable, 40 px per
     press (≈ tmux's 5 cells) — the app equivalent of tmux's `bind -r`
   - `j`/`k`/`l` + arrows focus pane (repeatable) · `z` zoom · `d` minimize

@@ -112,10 +112,15 @@ Lasting personal notes only; Herdr never overwrites this file.
   Enter jumps, Esc closes, ctrl+p toggles pin, ctrl+d closes the selected
   tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
   that pin slot.
-- `Ctrl+R` renames the selected destination via Herdr's native rename prompt
-  (jump closes first, then runs `space.rename`/`tab.rename` without `name`):
-  space rows rename the space, tab rows rename the tab, agent rows rename
-  their tab (`^r rename tab` in Agents footer); repo rows show a note.
+- `Ctrl+R` renames **inline** in the picker (stays open; repo rows show a
+  note): space rows edit space name, tab rows edit tab name, agent rows edit
+  their tab (`^r rename tab` in Agents footer). Current name is pre-filled
+  with cursor at the end (not selected, so typing appends). `Enter` or `Tab`
+  saves (empty resets to Herdr default), `Ctrl+R` again cancels without
+  closing, clicking outside cancels without jumping (150ms guard). Herdr
+  popups close on `Escape` at host level so `Esc` still closes the picker
+  (footer notes this). Focus handoff back to prompt input is deferred
+  (`cx.timer.after(16)`) to avoid keystroke leakage on keydown.
 - Two modes via `Tab` inside the picker or clickable `Spaces N | Agents N`
   segmented switch at top right (`this.viewMode`, always opens in Spaces;
   `Tab` keeps prompt focused and keeps current query; a red dot on Agents

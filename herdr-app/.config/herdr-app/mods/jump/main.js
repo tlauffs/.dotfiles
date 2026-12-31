@@ -237,7 +237,7 @@ export default class Jump extends View {
     this.pendingSelectKey = null;
     this.reveal = true;
     this.note = "";
-    this.viewMode = "spaces";
+    this.viewMode = props()?.mode === "agents" ? "agents" : "spaces";
     this.pendingAgentPins = new Map();
     this.durBucket = Math.floor(Date.now() / 20000);
     this.machineRecords = new Map();

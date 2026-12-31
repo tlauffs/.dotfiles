@@ -135,7 +135,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   (footer notes this). Focus handoff back to prompt input is deferred
   (`cx.timer.after(16)`) to avoid keystroke leakage on keydown.
 - Two modes via `Tab` inside the picker or clickable `Spaces N | Agents N`
-  segmented switch at top right (`this.viewMode`, always opens in Spaces;
+  segmented switch at top right (defaults to Spaces; `openOverlay` `props:
+  { mode: "agents" }` opens straight in Agents mode;
   `Tab` keeps prompt focused and keeps current query; a red dot on Agents
   warns when agents have status `blocked` / need you). Agents mode is a
   priority-sorted agent dashboard (`Needs you`, `Done`, `Working`, `Idle`

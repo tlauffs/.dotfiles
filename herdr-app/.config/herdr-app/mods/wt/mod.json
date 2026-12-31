@@ -1,5 +1,5 @@
 {
   "place": "none",
   "title": "Worktrees",
-  "overlay": { "kind": "dialog", "width": 560, "height": 440 }
+  "overlay": { "kind": "popup", "at": "top", "offset": 64, "width": 660, "height": 490, "frame": "none" }
 }

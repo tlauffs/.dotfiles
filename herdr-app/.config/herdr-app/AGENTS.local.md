@@ -20,10 +20,10 @@ Lasting personal notes only; Herdr never overwrites this file.
     tmux's choose-tree muscle memory)
   - `b` toggle the sidebar (`layout.toggle {id: "sidebar"}`; no tmux.conf
     equivalent — added 2026-12-30; same action as the global `ctrl-shift-b`)
-  - `w` worktree hub (opens the `wt` mod — lists the focused repo's
-    checkouts, opens the built-in worktree dialogs for new/open/remove,
-    plus `git worktree prune`; added 2026-12-30 — the workmux `g` slot
-    moved to `w` once `g` went to the changes panel)
+  - `w` worktree hub (opens the `wt` mod — lists checkouts with open/dirty/
+    locked/prunable badges, `n` new shell worktree and `a` new worktree+agent
+    after env copy and setup, `s` run setup, `d` built-in remove dialog, `p`
+    prune; added 2026-12-30 in the workmux `g` slot, reworked 2026-01-01)
   - `g` open/close the git changes panel (selects `changes` in the
     `panel-body` stack and shows `panel`, or hides `panel` when changes is
     already showing — the tabs mod's panel-button logic; implemented as a
@@ -219,6 +219,67 @@ Lasting personal notes only; Herdr never overwrites this file.
   the stowed dotfiles copies byte-for-byte). Store file stays `jump.json` in app home.
   Repo layout, `.dotfiles` stow mirror rules and code-style basics are documented in
   `~/Projects/herdr-mods/AGENTS.md`.
+
+## wt mod (worktree hub, reworked 2026-01-01)
+
+- Live source stowed at `herdr-app/.config/herdr-app/mods/wt/{main.js,mod.json}`
+  (`mods/wt` folder symlink in `~/.config/herdr-app/mods/`), mirrored byte-for-byte
+  to `~/Projects/herdr-mods/wt/mods/wt/` alongside `RECIPE.md`, `README.md`,
+  `preview.png`, `keys.json`. Single-file `main.js`; `mod.json` is a `kind:
+  "popup"` `frame: "none"` overlay (660 × 490, at top offset 64) and `wt` paints
+  its own centered `640 × 460` `rounded(12)` card styled like `better-picker`
+  (unified `t.background`, `t.border` hairlines, unboxed inputs, accent-semibold
+  `hint()` footers, left-accent selected rows — no gray `t.popover` card or
+  boxed pills). Esc closes via host on popups; back to list is `‹ list` or `q`
+  on selector fields.
+- Open with leader `w` (`Ctrl+B w` in `tmux-prefix`) or `mod.open:wt` (recipe
+  `keys.json` snippet suggests `ctrl-shift-g`, not merged — Tim uses `Ctrl+B w`).
+- List: main checkout first then last commit; `main checkout`, `open`, `dirty`
+  (from `git --no-optional-locks -c core.fsmonitor=false status --porcelain`,
+  skipped on prunable), `prunable`, `locked` badges. `↵` jumps to existing space
+  or opens `space.new` (explicit `machine`), `d` opens Herdr's shipped `worktree`
+  remove dialog (`openOverlay` 440×260, branch survives, no teardown hooks),
+  `p` runs `git worktree prune`.
+- `n` (worktree for you) and `a` (worktree + agent): in-dialog create form
+  (branch, base `main`/`HEAD`/`origin/<default>`, agent picker from
+  `knownAgents({ on })` with `opencode` first, optional task prompt; `Tab` moves
+  fields, `↵` submits, `esc` closes dialog, `‹ back to list` or `q` on selector
+  returns to list). `wt` itself runs `git worktree add` into `settings.json`'s
+  `worktrees.directory` (default `~/.herdr/worktrees/<repo>/<slug>`).
+  - Env seeding before opening space: copies `.worktreeinclude` matches (or
+    `.env` + `.env.local` when no `.worktreeinclude`) — only gitignored files
+    (`git ls-files` + `git check-ignore`), never overwriting existing files,
+    via `exec` on target machine.
+  - Setup before agent: custom per-repo `setup` command from `~/.config/herdr-app/wt.json`
+    (`{"repos": {"/abs/main/checkout": {"setup": "..."}}}`, matched on `repo.main`);
+    when unset, lockfile install (`npm ci --prefer-offline...` etc., skipped if
+    `node_modules` exists). `wt.json` is stowed (file symlink into dotfiles
+    `herdr-app/` package, created 2026-01-01); only `wt` reads it (never rewritten
+    by Herdr), so keep it valid strict JSON (no comments). Setup runs in Tab 1 of
+    the new space via a `bash -c` runner
+    (`RUN_SETUP`): `n` then drops to interactive shell with status banner; `a`
+    only starts agent on exit 0 (prompt via `opencode --prompt` / `pi --` argv
+    in same terminal; when there is no setup, uses Herdr native `space.new`
+    `argv` + `task`). Setup output is `tee`'d to a `mktemp` log; banner runs via
+    `fish -i -C` because Tim's fish `config.fish` runs `clear` (wipes
+    scrollback) on startup and `-C` runs after config so failure banner + log
+    path stay visible above prompt.
+  - `s` on a row runs setup (or lockfile install if `node_modules` missing) in
+    a `setup` tab of its open space (or new space), never auto-running agent.
+  - Windows checkout paths skip `.env` copy and `bash` setup runner.
+
+- Disclosure: no network calls, no background daemons, writes no store files
+  itself (shell `mktemp` logs and `cp` copies happen on the target machine).
+  Runs `git`, `sh` and `bash` via `exec` on the space's machine (`on`) for repo
+  lookup, worktree list/add/prune/status, `.worktreeinclude` candidate
+  matching and file copies; reads `settings.json` and `wt.json` locally and
+  `.worktreeinclude` via `readTextFile` (on remote machine for remote spaces).
+  Launches spaces/tabs with terminal `argv` that run lockfile installs or
+  user-configured `wt.json` `setup` commands (and for `a` start the chosen
+  agent afterwards). `knownAgents({ on })` checks installed agents. Opens
+  shipped `worktree` remove dialog for removal. Uses shipped
+  `mods/workspace-chrome/{branch,plus,folder}.svg` icons and `svg` from
+  `gpui-kit`. Check passes (`herdr-app check mods/wt`, zero warnings).
 
 ## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
 

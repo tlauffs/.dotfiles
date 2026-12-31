@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Better Picker",
+  "overlay": {
+    "kind": "popup",
+    "at": "top",
+    "offset": 28,
+    "width": 0.92,
+    "height": 0.86,
+    "frame": "none"
+  }
+}

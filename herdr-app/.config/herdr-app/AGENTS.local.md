@@ -95,23 +95,23 @@ Lasting personal notes only; Herdr never overwrites this file.
   the pane focus/attention veil, not a theme bug. Verified catppuccin renders
   uniform `#1e1e2e` pane chrome on the `main` layout.
 
-## jump mod (redesigned 2026-12-31)
+## better-picker mod (redesigned 2026-12-31; renamed from `jump` to `better-picker` so mod.open:key and gallery folder do not collide with third-party jump)
 
 - Live source of truth: stowed from this dotfiles repo at
-  `herdr-app/.config/herdr-app/mods/jump/{main.js,mod.json}`, linked via
-  `~/.config/herdr-app/mods/jump` → `../../../.dotfiles/herdr-app/.config/herdr-app/mods/jump`
+  `herdr-app/.config/herdr-app/mods/better-picker/{main.js,mod.json}`, linked via
+  `~/.config/herdr-app/mods/better-picker` → `../../../.dotfiles/herdr-app/.config/herdr-app/mods/better-picker`
   (same GNU Stow relative symlink layout as `wt`/`tmux-prefix`). Works on any
   machine with just this dotfiles repo stowed — no dependency on `~/Projects`.
-  Publish mirror: `~/Projects/herdr-mods/jump/` (herdr.dev recipe repo) holds
-  a copy of `main.js`/`mod.json` plus `RECIPE.md`, `preview.png` and root
+  Publish mirror: `~/Projects/herdr-mods/better-picker/` (herdr.dev recipe repo) holds
+  `main.js`/`mod.json` plus `RECIPE.md`, `preview.png`, `preview-agents.png` and root
   `keys.json`. Edit in `.dotfiles` first, then mirror to `herdr-mods` with:
-  `cp ~/.dotfiles/herdr-app/.config/herdr-app/mods/jump/{main.js,mod.json} ~/Projects/herdr-mods/jump/mods/jump/`
+  `cp ~/.dotfiles/herdr-app/.config/herdr-app/mods/better-picker/{main.js,mod.json} ~/Projects/herdr-mods/better-picker/mods/better-picker/`
   (and update `RECIPE.md`/`preview.png` there if behavior or look changed).
   The old third-party stowed upstream jump (`CodeyPacker/herdr-mods`,
   vimium letter hints, `hints.json`, settings panel) was removed from
   `herdr-app/.config/herdr-app/mods/jump` and retired 2026-12-31. The shipped
   `picker` mod remains installed but is no longer bound to any key.
-- Telescope-style popup (`mods/jump/mod.json`, `place: none`, overlay popup
+- Telescope-style popup (`mods/better-picker/mod.json`, `place: none`, overlay popup
   at top offset 28, 92% × 86%, `frame: none`; mod paints its own `rounded(12)`
   panel sized by `panelSize()` capped at 1600×1100 inside a centered
   `size_full()` wrapper, `shadow_2xl()` elevation, subtle `t.border` outer
@@ -136,7 +136,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   (`cx.timer.after(16)`) to avoid keystroke leakage on keydown.
 - Two modes via `Tab` inside the picker or clickable `Spaces N | Agents N`
   segmented switch at top right (defaults to Spaces; `openOverlay` `props:
-  { mode: "agents" }` opens straight in Agents mode;
+  { mode: "agents" }` opens straight in Agents mode; `props.select` sets
+  initial row key;
   `Tab` keeps prompt focused and keeps current query; a red dot on Agents
   warns when agents have status `blocked` / need you). Agents mode is a
   priority-sorted agent dashboard (`Needs you`, `Done`, `Working`, `Idle`
@@ -178,8 +179,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   `{pins:[{slot,key,kind,label}],recents:[...]}`; not the old `hints.json`).
   Pins keep their slot; recents keep latest 12, show first 6. Store writes
   are serialized/retried and awaited before jump closes the popup.
-- Bindings: global `ctrl-shift-k` → `mod.open:jump` (replaces picker), leader
-  `ctrl+b` then `h` or `s` → `mod.open:jump` (both entries in
+- Bindings: global `ctrl-shift-k` → `mod.open:better-picker` (replaces picker), leader
+  `ctrl+b` then `h` or `s` → `mod.open:better-picker` (both entries in
   `mods/tmux-prefix/main.js`). Ad hoc `herdr-app do mod.open --name jump`.
 - Disclosure: no network. Runs `git rev-parse --path-format=absolute
   --git-common-dir --show-toplevel` per space (live pane cwd, fallback space
@@ -187,10 +188,11 @@ Lasting personal notes only; Herdr never overwrites this file.
   `hc read`, and Herdr's `terminalRows`. Reads/writes `jump.json` in Herdr app home and updates
   Herdr's shared `space.colors` via `setShared`; uses shipped
   `workspace-chrome` SVGs. Check
-  passes (`herdr-app check mods/jump`; no warnings).
+  passes (`herdr-app check mods/better-picker`; no warnings).
 - Publish recipe assets in `~/Projects/herdr-mods`: `jump/RECIPE.md`,
-  `jump/keys.json`, `jump/preview.png`, `jump/mods/jump/{main.js,mod.json}`
-  (`main.js`/`mod.json` mirror the stowed dotfiles copies byte-for-byte).
+  `better-picker/keys.json`, `better-picker/preview.png`, `better-picker/preview-agents.png`,
+  `better-picker/mods/better-picker/{main.js,mod.json}` (`main.js`/`mod.json` mirror
+  the stowed dotfiles copies byte-for-byte). Store file stays `jump.json` in app home.
 
 ## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
 

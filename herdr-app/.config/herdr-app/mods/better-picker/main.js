@@ -238,6 +238,10 @@ export default class Jump extends View {
     this.reveal = true;
     this.note = "";
     this.viewMode = props()?.mode === "agents" ? "agents" : "spaces";
+    if (typeof props()?.select === "string" && props().select) {
+      this.selKey = props().select;
+      this.preferTop = false;
+    }
     this.pendingAgentPins = new Map();
     this.durBucket = Math.floor(Date.now() / 20000);
     this.machineRecords = new Map();

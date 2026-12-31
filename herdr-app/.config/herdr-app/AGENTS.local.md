@@ -120,7 +120,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   default; spaces shown as 9px colored dots (branch icon on non-main
   worktrees, quiet text-only `main`/`worktree` labels, lone spaces untagged),
   tabs nested under each space, agents nested under their tab; hierarchy
-  shown by subtle vertical indent-guide hairlines (`t.raised`, `depth` guide
+  shown by subtle vertical indent-guide hairlines (1px `t.foreground` at 14%
+  alpha so they stay subtle over hover/selection, `gap(0)` list, `depth` guide
   slots) rather than ASCII tree connectors; pins/recents do not remove tree
   rows), then Actions (new tab, new space here/on connected machines). Space rows
   with tabs have a chevron to fold their tabs/agents without jumping; `←`/`→`

@@ -97,9 +97,16 @@ Lasting personal notes only; Herdr never overwrites this file.
 
 ## jump mod (redesigned 2026-12-31)
 
-- Source: local `~/Projects/herdr-mods/jump` (the `jump` folder in the
-  herdr-mods repo); installed by symlinking
-  `~/.config/herdr-app/mods/jump` → `/home/tim/Projects/herdr-mods/jump/mods/jump`.
+- Live source of truth: stowed from this dotfiles repo at
+  `herdr-app/.config/herdr-app/mods/jump/{main.js,mod.json}`, linked via
+  `~/.config/herdr-app/mods/jump` → `../../../.dotfiles/herdr-app/.config/herdr-app/mods/jump`
+  (same GNU Stow relative symlink layout as `wt`/`tmux-prefix`). Works on any
+  machine with just this dotfiles repo stowed — no dependency on `~/Projects`.
+  Publish mirror: `~/Projects/herdr-mods/jump/` (herdr.dev recipe repo) holds
+  a copy of `main.js`/`mod.json` plus `RECIPE.md`, `preview.png` and root
+  `keys.json`. Edit in `.dotfiles` first, then mirror to `herdr-mods` with:
+  `cp ~/.dotfiles/herdr-app/.config/herdr-app/mods/jump/{main.js,mod.json} ~/Projects/herdr-mods/jump/mods/jump/`
+  (and update `RECIPE.md`/`preview.png` there if behavior or look changed).
   The old third-party stowed upstream jump (`CodeyPacker/herdr-mods`,
   vimium letter hints, `hints.json`, settings panel) was removed from
   `herdr-app/.config/herdr-app/mods/jump` and retired 2026-12-31. The shipped
@@ -180,8 +187,9 @@ Lasting personal notes only; Herdr never overwrites this file.
   Herdr's shared `space.colors` via `setShared`; uses shipped
   `workspace-chrome` SVGs. Check
   passes (`herdr-app check mods/jump`; no warnings).
-- Repo assets: `jump/RECIPE.md`, `jump/keys.json`, `jump/preview.png`,
-  `jump/mods/jump/{main.js,mod.json}` in `/home/tim/Projects/herdr-mods`.
+- Publish recipe assets in `~/Projects/herdr-mods`: `jump/RECIPE.md`,
+  `jump/keys.json`, `jump/preview.png`, `jump/mods/jump/{main.js,mod.json}`
+  (`main.js`/`mod.json` mirror the stowed dotfiles copies byte-for-byte).
 
 ## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
 

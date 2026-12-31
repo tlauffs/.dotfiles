@@ -119,10 +119,11 @@ Lasting personal notes only; Herdr never overwrites this file.
   show hierarchy; pins/recents do not remove tree rows), then Actions (new
   tab, new space here/on connected machines). Search results are flat
   breadcrumb rows covering all spaces, tabs, agents and actions.
-- Preview shows metadata plus a text snapshot of the chosen space/tab/agent
-  terminal (`terminalRows` 60 rows, `hc read --lines 40` fallback), refreshed
-  live every 300 ms while open (fallback reads throttled to 700 ms, no live
-  terminal embed).
+- Preview shows metadata plus a bottom-anchored text snapshot of the chosen
+  space/tab/agent terminal (`terminalRows` 96 rows, `hc read --lines 96`
+  fallback), filling the full-height preview pane; refreshed live every
+  300 ms while open (fallback reads throttled to 700 ms, no live terminal
+  embed).
 - Pins and recents persist in `~/.config/herdr-app/jump.json` (new schema:
   `{pins:[{slot,key,kind,label}],recents:[...]}`; not the old `hints.json`).
   Pins keep their slot; recents keep latest 12, show first 6. Store writes

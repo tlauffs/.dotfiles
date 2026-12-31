@@ -1,15 +1,37 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { closeOverlay, focused, hc, nextCommand, props, run, theme } from "herdr";
+import { closeOverlay, focused, hc, layout, nextCommand, props, run, theme } from "herdr";
 
 // Mirrors ~/.tmux.conf: o/p split, q close, H/J/K/L resize (repeatable, like
 // tmux's bind -r), h and s open better-picker (tmux's choose-tree muscle
-// memory), [ (tmux's copy-mode key) opens the copy-mode mod. Plus b toggles
-// the sidebar. The tmux-prefix defaults (c % " x n z d) stay alongside them.
+// memory), [ (tmux's copy-mode key) opens the copy-mode mod. Plus b and g
+// toggle the sidebar and the git changes panel. The tmux-prefix defaults (c % " x n z d) stay alongside them.
 // Only repeatable actions start a timer: the first key after Ctrl+B can take
 // as long as you'd like.
 const REPEAT_MS = 500;
 
+// panel-body is a stack (files | changes) inside the hideable panel, so a plain
+// layout.toggle only flips which panel shows. These open the requested panel
+// (or close it when that one is already showing) — the tabs mod's button logic.
+function find(node, id) {
+  if (node?.id === id) return node;
+  for (const child of node?.children ?? []) {
+    const found = find(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function togglePanel(id) {
+  const root = layout();
+  const panel = find(root, "panel"), body = find(root, "panel-body");
+  const on = panel && !panel.hidden && body?.active === id;
+  if (on) run("layout.hide", { id: "panel" });
+  else {
+    run("layout.select", { stack: "panel-body", child: id });
+    run("layout.show", { id: "panel" });
+  }
+}
 const BINDINGS = [
   ["c", "New tab", "tab.new"],
   ["o", "Split right", "pane.split", { direction: "right" }],
@@ -36,6 +58,7 @@ const BINDINGS = [
   ["z", "Zoom pane", "pane.zoom"],
   ["d", "Minimize window", "window.minimize"],
   ["b", "Toggle sidebar", "layout.toggle", { id: "sidebar" }],
+  ["g", "Toggle changes panel", () => togglePanel("changes")],
   ["w", "Worktree hub (list, open, new, remove, prune)", "mod.open", { name: "wt" }],
   ...Array.from({ length: 10 }, (_, i) => [String(i), `Tab ${i === 0 ? 10 : i}`, "tab.select", { index: i === 0 ? 10 : i }]),
 ];

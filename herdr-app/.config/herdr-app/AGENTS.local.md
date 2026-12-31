@@ -24,12 +24,11 @@ Lasting personal notes only; Herdr never overwrites this file.
     checkouts, opens the built-in worktree dialogs for new/open/remove,
     plus `git worktree prune`; added 2026-12-30 — the workmux `g` slot
     moved to `w` once `g` went to the changes panel)
-  - `g` REMOVED 2026-12-31 at the person's request when adding herdr-nvim
-    (it used to toggle the `changes` panel via `togglePanel("changes")`, in
-    the same `panel`/`panel-body` that herdr-nvim drives; `togglePanel`/`find`
-    helpers and `layout` import removed with it). Changes is still on the tab
-    bar's `Changes` button (`workspace.panels` = `["changes"]`), or via
-    `layout.select {stack:"panel-body", child:"changes"}` + `layout.show {id:"panel"}`.
+  - `g` open/close the git changes panel (selects `changes` in the
+    `panel-body` stack and shows `panel`, or hides `panel` when changes is
+    already showing — the tabs mod's panel-button logic; implemented as a
+    `togglePanel` function entry in BINDINGS; removed briefly for herdr-nvim
+    on 2026-12-31 and restored the same day when herdr-nvim was removed)
   - `H`/`J`/`K`/`L` resize pane left/down/up/right, repeatable, 40 px per
     press (≈ tmux's 5 cells) — the app equivalent of tmux's `bind -r`
   - `j`/`k`/`l` + arrows focus pane (repeatable) · `z` zoom · `d` minimize
@@ -230,176 +229,61 @@ Lasting personal notes only; Herdr never overwrites this file.
   reliably trigger the mapping (physical `q` works fine); harmless in
   practice since copy mode is always driven from the keyboard.
 
-## herdr-nvim mod (installed 2026-12-31, stowed from `.dotfiles`)
+## herdr-nvim — REMOVED 2026-12-31
 
-- Source: https://github.com/ChmaraX/herdr-nvim (app part `herdr-app/`,
-  version v1.4.0). `RECIPE.md` and `preview.png` left out per AGENTS.md.
-  Unlike upstream's self-updating generation install, the two mods live in
-  this dotfiles repo and are **stowed** (the person asked for this explicitly).
-- Keys (`keys.json`, stowed, `global`):
-  - `alt-e` → `mod.open:herdr-nvim` (open/close the tab's nvim pane + 300px
-    Files tree together; closing parks nvim with `terminal.park`, so next
-    open restores it in ~30 ms with buffers/cursor/LSPs kept)
-  - `alt-o` → `herdr-nvim.pick` (picker: files the agent read/edited, git
-    changes, fuzzy search of repo; opens in tab's nvim)
-  - `alt-shift-e` → `herdr-nvim.reveal` (jump into the tree on nvim's file)
-  - **Why not upstream's Linux `cmd-e`/`cmd-o`/`cmd-shift-e`:** on Linux Herdr
-    maps `cmd` to `platform` = **Super** (not Ctrl). On this Hyprland box
-    `Super+O` is bound to `layoutmsg orientationcycle` (never reaches Herdr)
-    and `Super+Shift+E` is Hyprland's `exit` bind (logs out the whole desktop
-    session!). All three `alt-*` keys are free in Herdr's `keys.json`, in
-    `hyprctl binds` (Hyprland has only SUPER and SUPER+SHIFT binds), and in fish.
-- Layout (`layouts/main-copy.json`, app-managed, NOT stowed):
-  - Shipped `main` can't be edited, so upstream's installer cloned it to
-    `main-copy` (`cloned_from: {name: "main"}`) and switched to it. `main`
-    itself is untouched; `ctrl-shift-l` or `herdr-app do layout.switch --name main`
-    switches back (switching to `main` removes herdr-nvim's slot/float so nvim
-    won't pair there).
-  - Patches in `main-copy`: `files` child of `panel-body` stack has
-    `content.mod = "herdr-nvim"` (old `files` content in `props.replaces`,
-    `id` still `"files"`), a 0×0 floating controller block
-    `herdr-nvim-sync` (`props.role = "sync"`), and `panel` width `300`.
-    Uninstall/restore of the layout slot alone: put `props.replaces` back into
-    `files.content`, remove `herdr-nvim-sync` from `floating` and drop `props`.
-  - Pane headers stay `sheet-pane` (Herdr 0.1.21's `main` uses `sheet-pane`
-    with `program_background: true`, not `pane`; upstream's layout patcher only
-    replaces `mod: "pane"`). So `herdr-nvim-header` mod is installed/stowed
-    and `check`-clean but **not referenced by `main-copy`** (so headers don't
-    show the Preview/Source pill; images still preview automatically when
-    opened from the tree). Markdown preview swap is the mod command
-    `herdr-nvim.swap:<rawTabId>:<percent-encoded-abs-path>` (and `...:<rawTabId>:`
-    with empty file = Source back to nvim — handled in `sync.js` `startSwap`).
-  - The tab bar's Files button was already off (`shared.json`
-    `workspace.panels: ["changes"]`) — `alt-e` toggles the pair directly
-    without needing a tab-bar Files button. Switching `panel-body` to
-    `changes` leaves nvim open; if nvim is open and the panel gets hidden while
-    `changes` was active, herdr-nvim's `sync-rule.js` `followTab` may re-show
-    Files on a later tab/nvim transition (that's what removing leader `g` avoided).
-- Stow shape (IMPORTANT — do not fold these two mod dirs):
-  - Herdr's module loader rejects relative imports (`./lib.js`) whose files
-    are symlinks resolving outside the mod's folder ("resolves outside the
-    application directory .../mods/herdr-nvim"). So each stowed mod ships as
-    ONE self-contained bundled `main.js` + `mod.json` (+ `bin/herdr-nvim`
-    shell launcher in `herdr-nvim`), with no relative imports (only
-    `gpui-kit`, `gpui-base`, `herdr`, `fs/promises`).
-  - Upstream sources are kept in `herdr-app/vendor/herdr-nvim/` (`herdr-nvim/`
-    = all upstream `.js` + `mod.json`; `herdr-nvim-header/pane-base.js` is this
-    Herdr version's shipped `mods/pane/main.js`, as upstream's installer does).
-    Rebuild the two committed bundles with `herdr-app/build-herdr-nvim.sh`
-    (uses `npx -y esbuild`, cache only — no node_modules in repo). Bundles are
-    committed so plain `stow` needs no build step.
-  - Live `~/.config/herdr-app/mods/herdr-nvim` and `herdr-nvim-header` are
-    **real directories** whose files (`main.js`, `mod.json`, `bin/herdr-nvim`)
-    are symlinks into `.dotfiles` — stowed with `stow --no-folding herdr-app`
-    after pre-creating real dirs `mods/herdr-nvim`, `mods/herdr-nvim/bin`,
-    `mods/herdr-nvim-header`. Reason: the preview caches images/mermaid PNGs
-    via `fs/promises` (`writeFile`/`mkdir`) into `mods/herdr-nvim/.cache`,
-    and Herdr's `fs` is a `cap-std` sandbox rooted at `appHome` (writes outside
-    `~/.config/herdr-app` are rejected). Real `.cache` dir stays in appHome;
-    `image("mods/herdr-nvim/.cache/...")` resolves normally. `.cache` would
-    only touch `.dotfiles` if the mod dir were a folded symlink — keep it real.
-    On a fresh machine, pre-create those three real dirs and run
-    `stow --no-folding herdr-app` before opening Herdr.
-  - `mods/herdr-nvim/bin/herdr-nvim` is our small `sh` wrapper (mode 0755):
-    picks the newest runtime dir `~/.local/share/herdr-nvim/app/*/`, execs its
-    `bin/herdr-nvim --app-home <appHome> --app-bin ~/.local/bin/herdr-app "$@"`
-    after `unset HERDR_NVIM_PLUGIN_ROOT` and setting PATH (mirrors upstream's
-    compiled launcher). Used by mod `exec()`, `HERDR_NVIM_SELF` callbacks from
-    nvim Lua, and `herdr-nvim open --tab <tab> <file>:<line>` from other mods.
-  - Intentionally NO `.herdr-nvim` mark file and NO `gen/` in the stowed mod
-    dirs: upstream `app-install` / `--uninstall` sees them as `Foreign` and
-    refuses to touch them rather than rewriting `main.js` into a generation
-    pointer inside `.dotfiles`.
-- Runtime binary (NOT in dotfiles, NOT stowed):
-  - `~/.local/share/herdr-nvim/app/<stamp>/` holds `bin/herdr-nvim` (~40 MB
-    Rust ELF, `herdr-nvim 1.4.0`), `lua/herdr-nvim/`, `plugin/`, `runtime-stamp`.
-    Installed once via upstream release bundle `install.sh --app` (GitHub
-    release tarball SHA-256 checked by the script; Neovim 0.13.0 already at
-    `/usr/sbin/nvim` satisfied 0.10+, nothing extra downloaded for nvim).
-  - `~/.config/herdr-nvim/config.toml` (optional, doesn't exist yet; defaults
-    apply): `[app] tree = "native"` (default) or `"nvim"`, `[app] tree_key`
-    (default `<leader>e`, `""` disables), `[sidebar] nvim_bin`, `[sidebar]
-    position = "bottom"`. Note `tree = "nvim"` hides the tab bar's Files
-    button (`workspace.panels`) and makes `alt-e` toggle nvim alone.
-  - **Upgrade runtime + mod JS** — do NOT re-run upstream `install.sh --app`
-    against this home: it rewrites `keys.json` via `rename` (which would replace
-    our stow symlink with a plain file and merge `cmd-*` keys!) and refuses
-    `Foreign` mod dirs. Instead:
-    1. Download `herdr-nvim-app-x86_64-unknown-linux-gnu.tar.gz` and `.sha256`
-       from the new GitHub release, verify SHA-256, extract to a temp dir
-       (extracted top folder `herdr-nvim-app-x86_64-unknown-linux-gnu`, `$B`).
-    2. Put the runtime into `~/.local/share/herdr-nvim/app/<stamp>/` exactly like
-       upstream `RuntimeStore::put` (runtime contains ONLY `bin/herdr-nvim` —
-       not the launcher — plus `lua/` and `plugin/` and `runtime-stamp`):
-       copy `$B/bin/herdr-nvim` (chmod 755), `$B/lua/`, `$B/plugin/` into a temp
-       staging dir `S`, then compute `<stamp>` (first 16 hex of sha256 over
-       sorted `"<file-sha256>  <relpath>\n"` lines for every file under `bin`,
-       `lua`, `plugin`), write `<stamp>\n` to `S/runtime-stamp`, and move `S`
-       to `~/.local/share/herdr-nvim/app/<stamp>/`. The stowed wrapper's
-       `ls -dt .../app/*/` picks the newest folder automatically.
-    3. Copy `$B` repo's `herdr-app/mods/herdr-nvim/*.js` + `mod.json` into
-       `herdr-app/vendor/herdr-nvim/herdr-nvim/` (get `herdr-app/mods` from the
-       git tag — release bundle's `herdr-app/mods/` is the same JS) and
-       `herdr-nvim-header`'s `main.js`/`mod.json`/`path.js` (plus fresh
-       `~/.config/herdr-app/mods/pane/main.js` as `pane-base.js`) into
-       `herdr-app/vendor/herdr-nvim/herdr-nvim-header/`, run
-       `herdr-app/build-herdr-nvim.sh`, then `herdr-app check` both mods.
-    4. Old `<stamp>` folders can be removed once no parked/running herdr-nvim
-       nvim uses them (`ps -ef | grep herdr-nvim/app/<stamp>`); live nvims keep
-       their old runtime until reopened.
-- Uninstall (manual, since we stow and patched layout ourselves):
-  1. Close tabs' nvims or run `herdr-app do herdr-nvim.uninstall` while mods
-     still load (`herdr-nvim` sync controller handles `.uninstall`), or kill
-     daemon sockets (`herdr-nvim daemons` / `hc ls`).
-  2. In `~/.config/herdr-app`: remove the two `alt-*`/`alt-shift-e` entries
-     from `.dotfiles` `keys.json` (live `keys.json` never had `cmd-*`).
-  3. Restore `layouts/main-copy.json` `files` slot + remove `herdr-nvim-sync`
-     float (or delete `main-copy.json` and `layout.switch {name:"main"}`).
-  4. `cd ~/.dotfiles && stow -D herdr-app` (or remove just the two stow link
-     sets), delete `herdr-app/.config/herdr-app/mods/herdr-nvim*` and
-     `herdr-app/vendor/herdr-nvim/` and `herdr-app/build-herdr-nvim.sh`,
-     `rmdir` the empty live mod dirs, remove `~/.local/share/herdr-nvim/` and
-     `~/.local/state/herdr-nvim/` if no nvim still uses them.
-- Nvim keymaps inside herdr-nvim's nvim:
-  - `<leader>e` is LEFT ALONE by `app.lua` `tree_key_plan` because our nvim maps
-    `<leader>e` to `vim.diagnostic.open_float` (not a known explorer), so
-    `<leader>e` still opens diagnostics (welcome card lists `<leader>e` from
-    config default regardless — cosmetic mismatch only). Inside the tree
-    panel itself `?` lists tree keys.
-  - Comments/refs to agent: `<leader>ac` (line/visual comment), `al` (list),
-    `as` (paste to agent), `aS` (send+submit), `ai` (insert `path:line`).
-    Heads-up: our nvim maps `<leader>a` to harpoon-add, so in herdr-nvim's nvim
-    `<leader>a` becomes a prefix and waits `timeoutlen` before firing (and
-    `<leader>ac` etc. trigger herdr-nvim). User's own `nvim` in plain terminals
-    does NOT load this plugin (`setup()` is only injected by herdr-nvim's daemon).
-- Disclosure / behavior:
-  - Network: the mod JS makes NO network requests; only the one-time/upgrade
-    download of the runtime release fetches from GitHub (mermaid is drawn
-    locally by the Rust binary's `merman`, not mermaid.ink).
-  - Runs programs: `herdr-nvim` binary (via `bin/herdr-nvim` wrapper), `nvim`
-    (headless daemon per tab + `nvim --remote-ui` pane), `git` (`status
-    --porcelain`, `rev-parse --show-toplevel`), `hc` / `herdr-app` (via runtime),
-    `xdg-open` (`o` open with system app). File ops (new/rename/copy/move/delete)
-    go through the tab's nvim (`fs` command; Snacks rename/trash if present;
-    confirms anything outside the tab folder or symlink targets outside it).
-  - Reads files outside mod folder: tab repo listing/git status, `keys.json`,
-    `~/.config/herdr-nvim/config.toml`, current nvim file state file in
-    `~/.local/state/herdr-nvim/app-current/`, and for `alt-o` agent session
-    logs (Claude `~/.claude/projects/...` sessions, Codex rollout logs, pi
-    resume command from herdr-core `terminals.json`), plus `cat` staging of
-    images into `.cache` (`app-preview --stage`). Writes preview cache in
-    `mods/herdr-nvim/.cache` (newest 40 unpinned kept) and shared state keys
-    `herdr-nvim.*` in Herdr's `shared.json`.
-  - Lifecycle: closing a tab or space stops its nvim daemon and LSP servers
-    (`herdr-nvim-watch` core terminal follows `herdr-app` doc changes via
-    `hc events` and reaps orphaned daemons) — unsaved buffers in herdr-nvim's
-    nvim are LOST on tab close. `alt-e` close parks instead (keeps running).
-    Remote spaces have no tree (nvim-only / unsupported).
-  - `herdr-app check` passes for both mods and `tmux-prefix`; `herdr-app status`
-    `errors: []`. Verified live: `alt-e` pair open/toggle-close, `herdr-nvim.reveal`,
-    and `mods/herdr-nvim/bin/herdr-nvim open --tab <tab> README.md:1` opening the
-    file in nvim with the tree beside it, and pair close leaving the person's
-    own panes untouched.
+Was installed (ChmaraX/herdr-nvim v1.4.0: per-tab nvim sidebar + 300px file
+tree in a side panel slot, mod + header mod) and fully removed the same day —
+the person decided they didn't need it. Everything of it is gone:
+
+- Stowed `mods/herdr-nvim` and `mods/herdr-nvim-header` deleted from `.dotfiles`
+  and their live folders removed directly from `~/.config/herdr-app/mods/`
+  (never run bare `stow -D herdr-app` — that would also unlink `keys.json`,
+  which Herdr regenerates with defaults when missing). Also removed
+  `herdr-app/vendor/herdr-nvim/` and `herdr-app/build-herdr-nvim.sh`.
+- `alt-e` / `alt-o` / `alt-shift-e` removed from stowed `keys.json`; `leader g`
+  ("Toggle changes panel") and its `togglePanel`/`find` helpers restored in
+  `tmux-prefix/main.js`.
+- Layout back on shipped `main` (`herdr-app do layout.switch --name main`);
+  `main-copy.json` and `layouts/.state/main-copy.json` deleted; `main.json`
+  itself verified untouched (0 herdr-nvim references).
+- Runtime/state/caches uninstalled: `~/.local/share/herdr-nvim/` (39MB binary +
+  Lua), `~/.local/state/herdr-nvim/`, `~/.local/share/gpui-shell/apps/herdr-nvim-*`,
+  `/run/user/1000/herdr-nvim/`, `mods/.herdr-nvim.lock`, `data/herdr-nvim` all
+  removed; 4 `herdr-nvim.*` keys removed from `shared.json`; `installed.json`
+  had no entries left; 8 finished herdr-nvim terminals (`t72`, `t75`, `t77`,
+  `t79`, `t7b`, `t7h`, `t7q`, `t7t`) and their `.snap` files removed via `hc rm`.
+  No herdr-nvim daemons or `nvim --remote-ui` processes remain.
+- Test artifacts removed (`herdr-nvim-test-notes.md`, temporary `README.md`
+  comment; `.gitignore` and `README.md` reverted to pre-install bytes).
+  Verified `herdr-app status` on `main` with `errors: []` and `check` clean.
+
+Useful lessons from that experiment:
+
+- **Physical `Alt+E` types `€` on this keyboard setup:** pressing Alt+E in a
+  Herdr terminal put a literal `€` in OpenCode's prompt (level-3 / AltGr euro
+  mapping, not Herdr's `alt` modifier). That's why an `alt-e` binding "did
+  nothing" on a physical press, while sending `ALT`+`e` directly to Herdr's
+  surface (`hyprctl eval 'hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "e", win = "address:<herdr win>" }))'`)
+  triggered it fine. Don't assume `alt-e` (or other Alt+letter) works physically
+  without testing for level-3 characters first.
+- **Stowing multi-file Herdr mods:** Herdr's module loader rejects relative
+  imports (`./lib.js`) when the files are symlinks outside the mod's folder
+  ("resolves outside the application directory"). Single-file `main.js` mods
+  (`tmux-prefix`, `better-picker`, `wt`, `copy-mode`) stow fine; multi-file mods
+  need a single-file esbuild bundle or real file copies. Also `fs/promises`
+  writes are a `cap-std` sandbox rooted at `appHome`, so writing `.cache` inside
+  `mods/<name>/` needs `<name>` itself to be a real directory (not a folder
+  symlink into `.dotfiles`) via `stow --no-folding` with pre-created real dirs.
+  A brand-new mod folder isn't `mod.open`-able until Herdr's `mods/` scan sees
+  it (give it a second after `mkdir`).
+- **herdr-nvim fit on this setup / WSL:** upstream's installer uses generation
+  folders (`gen/<id>/` + pointer `main.js` + compiled launcher reading
+  `install.json`) and rewrites `keys.json` via atomic rename (which breaks a
+  stow symlink if run directly). Its `alt-o` picker only reads session logs of
+  pi, Claude Code, Codex and Antigravity (`agy`) — for OpenCode it falls back to
+  `git diff HEAD` + paths on screen. On Windows+WSL it runs `exec` locally on
+  the Windows host rather than inside WSL, and upstream `app-install` isn't
+  WSL-space-native.
 
 ## Auto Title — REMOVED 2026-12-30
 
@@ -417,11 +301,7 @@ stay yours. To re-add: the repo's `mod/` folder installs the same way
 ## Not stowed (app-managed, do not symlink)
 
 `settings.json`, `view.json`, `window.json`, `seen.json`, `shared.json`,
-`installed.json`, `update-notes*`, `data/`, `frame/`, `layouts/` (including
-`layouts/main-copy.json` and `layouts/.state/`), `themes/` (except the stowed
-`themes/catppuccin.json` symlink), `icons/`, `telemetry/`, the shipped mods,
-and the generated `*.d.ts` files — Herdr rewrites or atomically renames these,
-which would break symlinks. Also app-managed inside `mods/`: the two **folder
-paths** `mods/herdr-nvim/` and `mods/herdr-nvim-header/` themselves (real dirs
-whose `main.js`/`mod.json`/`bin/herdr-nvim` files are stow symlinks, plus
-`mods/herdr-nvim/.cache/` — see herdr-nvim section above).
+`installed.json`, `update-notes*`, `data/`, `frame/`, `layouts/`, `themes/`
+(except the stowed `themes/catppuccin.json` symlink), `icons/`, `telemetry/`,
+the shipped mods, and the generated `*.d.ts` files —
+Herdr rewrites or atomically renames these, which would break symlinks.

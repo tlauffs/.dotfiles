@@ -132,8 +132,7 @@ Lasting personal notes only; Herdr never overwrites this file.
   folder; on that space's machine, 8s timeout), `hc machine ls --json`,
   `hc read`, and Herdr's `terminalRows`. Reads/writes only `jump.json`; uses
   shared `space.colors` and shipped `workspace-chrome/search.svg`. Check
-  passes (`herdr-app check mods/jump`; one expected stranded-timer warning
-  in check mode from focus timers).
+  passes (`herdr-app check mods/jump`; no warnings).
 - Repo assets: `jump/RECIPE.md`, `jump/keys.json`, `jump/preview.png`,
   `jump/mods/jump/{main.js,mod.json}` in `/home/tim/Projects/herdr-mods`.
 

@@ -9,7 +9,7 @@ git pull --recurse-submodules
 ```
 ## GNU Stow (Manage .dotfiles/Symlinks)
 - install (apt): sudo apt install stow build-essential
-- symlink all dotfiles: `stow fastfetch fish kitty nvim scripts tmux wallpapers gtk herdr herdr-app`
+- symlink all dotfiles: `stow fastfetch fish kitty nvim scripts tmux wallpapers gtk herdr herdr-app pi`
 - cleanup all symlinks : `stow -D .` 
 
 ## Install
@@ -27,7 +27,7 @@ chmod +x ./install/install_nix_pkgs.sh
 ```
 - symlink dotfiles
 ```
-stow fastfetch fish nvim scripts tmux herdr herdr-app
+stow fastfetch fish nvim scripts tmux herdr herdr-app pi
 ```
 - optinally replace bashrc with ./bash/.bashrc or
 ```

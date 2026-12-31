@@ -105,8 +105,14 @@ Lasting personal notes only; Herdr never overwrites this file.
   `herdr-app/.config/herdr-app/mods/jump` and retired 2026-12-31. The shipped
   `picker` mod remains installed but is no longer bound to any key.
 - Telescope-style popup (`mods/jump/mod.json`, `place: none`, overlay popup
-  at top offset 28, 92% × 86%, `frame: none`; mod paints the rounded panel).
-  Prompt/search at top, result list left, preview right, key hints footer.
+  at top offset 28, 92% × 86%, `frame: none`; mod paints its own `rounded(12)`
+  panel sized by `panelSize()` capped at 1600×1100 inside a centered
+  `size_full()` wrapper, `shadow_2xl()` elevation, subtle `t.border` outer
+  border). One unified `t.background` surface everywhere (prompt, list,
+  preview, footer — separated only by `t.border` hairlines; no mixed surface
+  grays and no boxed prompt input). Inline prompt/search at top (52 px) with
+  outlined `Spaces | Agents` switch on right, result list left, preview right
+  (42%, 320–700 px), key hints footer (34 px).
   Arrow keys move/wrap, typing fuzzy-filters with multi-token scoring across
   spaces, worktrees, tabs, agents, programs, branches, folders and machines;
   Enter jumps, Esc closes, ctrl+p toggles pin, ctrl+d closes the selected

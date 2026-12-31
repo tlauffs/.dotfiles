@@ -112,6 +112,17 @@ Lasting personal notes only; Herdr never overwrites this file.
   Enter jumps, Esc closes, ctrl+p toggles pin, ctrl+d closes the selected
   tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
   that pin slot.
+- Two modes via `Tab` inside the picker or clickable `Spaces N | Agents N`
+  segmented switch at top right (`this.viewMode`, always opens in Spaces;
+  `Tab` keeps prompt focused and keeps current query; a red dot on Agents
+  warns when agents have status `blocked` / need you). Agents mode is a
+  priority-sorted agent dashboard (`Needs you`, `Done`, `Working`, `Idle`
+  non-selectable headers using Herdr's `blocked > done > working > idle`
+  rank, pinned then recent `seq` inside a section) showing status glyph,
+  title, `space › tab · program`, remote machine chip and time-in-state
+  (`since`) with live terminal preview; typing in Agents mode searches
+  agents only. Footer shows `⇥ agents`/`⇥ spaces` and `↵ focus` in Agents
+  mode.
 - Empty prompt shows Pinned (digit slots 1–9), Recent (latest 6, excluding
   pins), Spaces (full tree: when any space is remote, non-selectable
   non-folding machine label/divider headers `This computer` and `<machine>`

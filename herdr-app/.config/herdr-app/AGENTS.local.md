@@ -113,10 +113,12 @@ Lasting personal notes only; Herdr never overwrites this file.
   tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
   that pin slot.
 - Empty prompt shows Pinned (digit slots 1–9), Recent (latest 6, excluding
-  pins), Spaces (worktrees of one repo grouped under a compact repo row with
-  main checkout first; only spaces here — tabs/agents are reached by search,
-  pins or recents), then Actions (new tab, new space here/on connected
-  machines). Search results are flat breadcrumb rows.
+  pins), Spaces (full tree: repo groups unfolded by default with main
+  checkout/worktree tags, top-level spaces tagged `space`, tabs nested under
+  each space, agents nested under their tab; monospace connectors and icons
+  show hierarchy; pins/recents do not remove tree rows), then Actions (new
+  tab, new space here/on connected machines). Search results are flat
+  breadcrumb rows covering all spaces, tabs, agents and actions.
 - Preview shows metadata plus a text snapshot of the chosen space/tab/agent
   terminal (`terminalRows` 60 rows, `hc read --lines 40` fallback), refreshed
   live every 300 ms while open (fallback reads throttled to 700 ms, no live
@@ -132,7 +134,7 @@ Lasting personal notes only; Herdr never overwrites this file.
   --git-common-dir --show-toplevel` per space (live pane cwd, fallback space
   folder; on that space's machine, 8s timeout), `hc machine ls --json`,
   `hc read`, and Herdr's `terminalRows`. Reads/writes only `jump.json`; uses
-  shared `space.colors` and shipped `workspace-chrome/search.svg`. Check
+  shared `space.colors` and shipped `workspace-chrome` SVGs. Check
   passes (`herdr-app check mods/jump`; no warnings).
 - Repo assets: `jump/RECIPE.md`, `jump/keys.json`, `jump/preview.png`,
   `jump/mods/jump/{main.js,mod.json}` in `/home/tim/Projects/herdr-mods`.

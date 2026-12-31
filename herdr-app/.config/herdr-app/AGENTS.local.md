@@ -16,10 +16,9 @@ Lasting personal notes only; Herdr never overwrites this file.
   the next raw key. Mirrors ~/.tmux.conf on top of the mod's tmux defaults
   (customized 2026-07-17 in main.js):
   - `o`/`%` split right · `p`/`"` split down · `q`/`x` close pane · `c` new tab
-  - `h` go to a tab, space or agent (opens the `picker` mod — tmux's
-    choose-session equivalent)
-  - `s` jump to a space, tab or agent (opens the `jump` mod — tmux's
-    choose-tree key; added 2026-12-30)
+  - `h` and `s` open the `jump` mod (the Telescope-style switcher; `s` is
+    tmux's choose-tree muscle memory, `h` originally opened the shipped
+    picker; both now open `jump` as of 2026-12-31)
   - `b` toggle the sidebar (`layout.toggle {id: "sidebar"}`; no tmux.conf
     equivalent — added 2026-12-30; same action as the global `ctrl-shift-b`)
   - `g` open/close the git changes panel (selects `changes` in the
@@ -59,7 +58,7 @@ Lasting personal notes only; Herdr never overwrites this file.
   files outside its own folder.
 - Customization points: `BINDINGS` array and `REPEAT_MS` at the top of
   `mods/tmux-prefix/main.js`. Applied 2026-07-17: tmux-personal `o`/`p`
-  splits, `q` close, `H/J/K/L` resize (repeatable), `h` picker (the recipe's
+  splits, `q` close, `H/J/K/L` resize (repeatable), `h`/`s` jump (the recipe's
   claim that this build has no pane-resize is outdated — `pane.resize`
   exists: direction/pane/px).
   Deferred: workmux `g`/`G` (tmux-popup-specific); `r` reload (no app
@@ -96,34 +95,47 @@ Lasting personal notes only; Herdr never overwrites this file.
   the pane focus/attention veil, not a theme bug. Verified catppuccin renders
   uniform `#1e1e2e` pane chrome on the `main` layout.
 
-## jump mod (installed 2026-12-30)
+## jump mod (redesigned 2026-12-31)
 
-- Source: third-party `CodeyPacker/herdr-mods` (folder `jump/`) — a vimium-style
-  "jump to" picker for spaces, tabs and agents, meant as a replacement for the
-  built-in `picker` mod. Installed as `mods/jump/` (main.js, mod.json, kit/;
-  RECIPE.md, README.md, previews and logos intentionally not copied, per
-  AGENTS.md install rules). Stowed in package `herdr-app/`.
-- Popup: top overlay, ~90% width/height, title "Jump to...". Sections: Spaces,
-  Tabs (with per-tab program names), Agents (with status dots). Every row gets
-  a letter badge (home row first, pairs when crowded); typing the letters jumps
-  there and closes. `j`/`k` or arrows move, enter goes, esc clears/closes.
-  `,` opens a settings panel (toggle/rebind each shortcut key); `shift-r` in
-  the popup assigns a letter to the selected row.
-- Letters can be pinned in `~/.config/herdr-app/hints.json` (the mod reads it
-  via readTextFile and writes it when you use shift-r):
-  `{"spaces": {"Logos": "l"}, "tabs": {"Code": "c"}, "spaceColor": "ansi3"}`.
-  The file does not exist yet — letters are auto-assigned until you pin some.
-- Disclosure (audited, all 15 files read): no network, no `exec`/`hc`. File
-  access is limited to reading/writing `hints.json` above; its own settings go
-  to app-localStorage/shared state. Runs: tab.select, space.select, agent.focus,
-  tab.new, space.new, tab.rename, space.rename, and tab.close (confirmed —
-  `x` in the popup closes the selected tab with no confirmation prompt).
-- Key binding: the leader — `ctrl+b` then `s` in the tmux-prefix popup
-  (tmux's choose-tree muscle memory; binding added 2026-12-30). No flat
-  global binding: the mod's shipped `ctrl-shift-k` → `mod.open:jump` was NOT
-  merged (that key is `mod.open:picker` here, left alone). Ad hoc:
-  `herdr-app do "mod.open:jump"` (toggles). `h` in the prefix popup still
-  opens the old `picker` (type-to-filter) — both go-to styles coexist.
+- Source: local `~/Projects/herdr-mods/jump` (the `jump` folder in the
+  herdr-mods repo); installed by symlinking
+  `~/.config/herdr-app/mods/jump` → `/home/tim/Projects/herdr-mods/jump/mods/jump`.
+  The old third-party stowed upstream jump (`CodeyPacker/herdr-mods`,
+  vimium letter hints, `hints.json`, settings panel) was removed from
+  `herdr-app/.config/herdr-app/mods/jump` and retired 2026-12-31. The shipped
+  `picker` mod remains installed but is no longer bound to any key.
+- Telescope-style popup (`mods/jump/mod.json`, `place: none`, overlay popup
+  at top offset 28, 92% × 86%, `frame: none`; mod paints the rounded panel).
+  Prompt/search at top, result list left, preview right, key hints footer.
+  Arrow keys move/wrap, typing fuzzy-filters with multi-token scoring across
+  spaces, worktrees, tabs, agents, programs, branches, folders and machines;
+  Enter jumps, Esc closes, ctrl+p toggles pin, ctrl+d closes the selected
+  tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
+  that pin slot.
+- Empty prompt shows Pinned (digit slots 1–9), Recent (latest 6, excluding
+  pins), Spaces (worktrees of one repo grouped under a compact repo row with
+  main checkout first; only spaces here — tabs/agents are reached by search,
+  pins or recents), then Actions (new tab, new space here/on connected
+  machines). Search results are flat breadcrumb rows.
+- Preview shows metadata plus a text snapshot of the chosen space/tab/agent
+  terminal (`terminalRows` 60 rows, `hc read --lines 40` fallback), refreshed
+  on selection (no live terminal embed).
+- Pins and recents persist in `~/.config/herdr-app/jump.json` (new schema:
+  `{pins:[{slot,key,kind,label}],recents:[...]}`; not the old `hints.json`).
+  Pins keep their slot; recents keep latest 12, show first 6. Store writes
+  are serialized/retried and awaited before jump closes the popup.
+- Bindings: global `ctrl-shift-k` → `mod.open:jump` (replaces picker), leader
+  `ctrl+b` then `h` or `s` → `mod.open:jump` (both entries in
+  `mods/tmux-prefix/main.js`). Ad hoc `herdr-app do mod.open --name jump`.
+- Disclosure: no network. Runs `git rev-parse --path-format=absolute
+  --git-common-dir --show-toplevel` per space (live pane cwd, fallback space
+  folder; on that space's machine, 8s timeout), `hc machine ls --json`,
+  `hc read`, and Herdr's `terminalRows`. Reads/writes only `jump.json`; uses
+  shared `space.colors` and shipped `workspace-chrome/search.svg`. Check
+  passes (`herdr-app check mods/jump`; one expected stranded-timer warning
+  in check mode from focus timers).
+- Repo assets: `jump/RECIPE.md`, `jump/keys.json`, `jump/preview.png`,
+  `jump/mods/jump/{main.js,mod.json}` in `/home/tim/Projects/herdr-mods`.
 
 ## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
 

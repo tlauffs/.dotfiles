@@ -3,8 +3,8 @@ import { v_flex, h_flex } from "gpui-base";
 import { closeOverlay, focused, hc, layout, nextCommand, props, run, theme } from "herdr";
 
 // Mirrors ~/.tmux.conf: o/p split, q close, H/J/K/L resize (repeatable, like
-// tmux's bind -r), h opens the go-to picker, s (tmux's choose-tree key) opens
-// the jump mod, [ (tmux's copy-mode key) opens the copy-mode mod. Plus b and g
+// tmux's bind -r), h and s open the jump picker (tmux's choose-tree muscle
+// memory), [ (tmux's copy-mode key) opens the copy-mode mod. Plus b and g
 // (no tmux equivalents) toggle the sidebar and the git changes panel. The tmux-prefix defaults (c % " x n z d) stay alongside them.
 // Only repeatable actions start a timer: the first key after Ctrl+B can take
 // as long as you'd like.
@@ -41,8 +41,8 @@ const BINDINGS = [
   ["q", "Close pane", "pane.close"],
   ["x", "Close pane", "pane.close"],
   ["n", "Next tab", "tab.next"],
-  ["h", "Go to a tab, space or agent", "mod.open", { name: "picker" }],
-  ["s", "Jump to a space, tab or agent", "mod.open", { name: "jump" }],
+  ["h", "Jump to a space, worktree, tab or agent", "mod.open", { name: "jump" }],
+  ["s", "Jump to a space, worktree, tab or agent", "mod.open", { name: "jump" }],
   ["[", "Copy mode (nvim over the scrollback)", "mod.open", { name: "copy-mode" }],
   ["H", "Resize left", "pane.resize", { direction: "left" }, true],
   ["J", "Resize down", "pane.resize", { direction: "down" }, true],

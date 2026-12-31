@@ -176,8 +176,9 @@ Lasting personal notes only; Herdr never overwrites this file.
 - Disclosure: no network. Runs `git rev-parse --path-format=absolute
   --git-common-dir --show-toplevel` per space (live pane cwd, fallback space
   folder; on that space's machine, 8s timeout), `hc machine ls --json`,
-  `hc read`, and Herdr's `terminalRows`. Reads/writes only `jump.json`; uses
-  shared `space.colors` and shipped `workspace-chrome` SVGs. Check
+  `hc read`, and Herdr's `terminalRows`. Reads/writes `jump.json` in Herdr app home and updates
+  Herdr's shared `space.colors` via `setShared`; uses shipped
+  `workspace-chrome` SVGs. Check
   passes (`herdr-app check mods/jump`; no warnings).
 - Repo assets: `jump/RECIPE.md`, `jump/keys.json`, `jump/preview.png`,
   `jump/mods/jump/{main.js,mod.json}` in `/home/tim/Projects/herdr-mods`.

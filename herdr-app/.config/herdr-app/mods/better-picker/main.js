@@ -8,7 +8,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import {
-  spaces, panes, agents, run, props, closeOverlay, readTextFile,
+  spaces, panes, agents, machines, run, props, closeOverlay, readTextFile,
   writeTextFile, appHome, home, exec, hc, checking, theme, settings, shared,
   setShared, terminalRows,
 } from "herdr";
@@ -246,6 +246,7 @@ export default class Jump extends View {
     this.durBucket = Math.floor(Date.now() / 20000);
     this.machineRecords = new Map();
     this.pins = [];
+    this.storeLoaded = false;
     this.recents = [];
     this.toggled = new Map();
     this.foldedSpaces = new Set();
@@ -357,6 +358,8 @@ export default class Jump extends View {
         this.recents = [...new Set(recents)].slice(0, RECENT_HISTORY);
       }
     } catch { /* start with empty pins */ }
+    this.storeLoaded = true;
+    this.prunePins(cx);
     cx.notify();
   }
 
@@ -626,6 +629,44 @@ export default class Jump extends View {
       out.push({ slot: p.slot, dest });
     }
     return out.sort((a, b) => a.slot - b.slot);
+  }
+
+  liveDestKeys() {
+    const keys = new Set();
+    for (const s of spaces()) {
+      keys.add(`space:${s.id}`);
+      for (const tab of s.tabs ?? []) keys.add(`tab:${tab.id}`);
+    }
+    for (const a of agents()) keys.add(`agent:${a.address}`);
+    return keys;
+  }
+
+  // Drop pins whose space, tab or agent was closed/deleted so they neither
+  // linger in jump.json nor hold their slot. Pins on offline or still-loading
+  // machines are kept: those destinations are only temporarily absent.
+  prunePins(cx) {
+    if (!this.storeLoaded || checking()) return;
+    const keys = this.liveDestKeys();
+    const ms = machines();
+    const kept = [];
+    let removed = 0;
+    for (const p of this.pins) {
+      if (keys.has(p.key)) {
+        kept.push(p);
+        continue;
+      }
+      const idPart = p.key.slice(p.key.indexOf(":") + 1);
+      const slash = idPart.indexOf("/");
+      const machine = slash > 0 ? idPart.slice(0, slash) : null;
+      const m = ms.find((x) => (x.name ?? null) === machine);
+      const ready = m ? m.layout === "ready" : machine === null;
+      if (ready) removed++;
+      else kept.push(p);
+    }
+    if (!removed) return;
+    this.pins = kept;
+    this.persist(cx);
+    cx.notify();
   }
 
   computeRows() {
@@ -1164,6 +1205,7 @@ export default class Jump extends View {
 
   pollSnapshot(cx) {
     if (this.closed || checking()) return;
+    this.prunePins(cx);
     const bucket = Math.floor(Date.now() / 20000);
     if (bucket !== this.durBucket) {
       this.durBucket = bucket;

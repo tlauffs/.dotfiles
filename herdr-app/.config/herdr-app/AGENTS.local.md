@@ -174,7 +174,11 @@ Lasting personal notes only; Herdr never overwrites this file.
   embed).
 - Pins and recents persist in `~/.config/herdr-app/jump.json` (new schema:
   `{pins:[{slot,key,kind,label}],recents:[...]}`; not the old `hints.json`).
-  Pins keep their slot; recents keep latest 12, show first 6. Store writes
+  Pins keep their slot; recents keep latest 12, show first 6. Dead pins
+  (`prunePins`: target key no longer in `spaces()`/`agents()`) are removed from
+  `this.pins` and saved back to `jump.json` on load and every 300 ms poll while
+  open, freeing their slot; pins on remote machines whose `machines()` layout is
+  `loading`/`unavailable` (offline) are kept until reachable. Store writes
   are serialized/retried and awaited before jump closes the popup.
 - Bindings: global `ctrl-shift-k` → `mod.open:better-picker` (replaces picker), leader
   `ctrl+b` then `h` or `s` → `mod.open:better-picker` (both entries in

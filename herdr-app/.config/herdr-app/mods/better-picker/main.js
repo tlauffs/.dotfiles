@@ -1,14 +1,15 @@
 // Jump: a Telescope-style switcher and agent dashboard for Herdr.
 // Two modes toggled by Tab or the prompt-bar switch: Spaces (pinned/recents/tree
-// search across spaces, worktrees, tabs and agents) and Agents (priority-sorted
-// agent dashboard). Enter jumps, Ctrl+R renames inline without closing, pins
+// search across spaces, worktrees, tabs and agents, plus per-host New space
+// actions) and Agents (priority-sorted agent dashboard). Enter jumps (or creates
+// a space on an action row), Ctrl+R renames inline without closing, pins
 // persist in jump.json (slot pins) or Herdr's native agent pins (Agents view).
 // Preview shows metadata plus a live text snapshot of the target terminal.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, ScrollHandle } from "gpui-base";
 import {
-  spaces, panes, agents, machines, run, props, closeOverlay, readTextFile,
+  spaces, panes, agents, machines, focused, run, props, closeOverlay, readTextFile,
   writeTextFile, appHome, home, exec, hc, checking, theme, settings, shared,
   setShared, terminalRows,
 } from "herdr";
@@ -245,6 +246,7 @@ export default class Jump extends View {
     this.pendingAgentPins = new Map();
     this.durBucket = Math.floor(Date.now() / 20000);
     this.machineRecords = new Map();
+    this.machineRefreshAt = Date.now();
     this.pins = [];
     this.storeLoaded = false;
     this.recents = [];
@@ -364,6 +366,7 @@ export default class Jump extends View {
   }
 
   async loadMachines(cx) {
+    this.machineRefreshAt = Date.now();
     try {
       const r = await hc(["machine", "ls", "--json"]);
       if (r.code === 0) {
@@ -466,6 +469,63 @@ export default class Jump extends View {
     if (!machineKey) return { connected: true, state: "connected", label: "" };
     const state = this.machineRecords.get(machineKey)?.state ?? "connected";
     return { connected: state === "connected", state, label: state === "connected" ? "" : state.replace(/_/g, " ") };
+  }
+
+  // Hosts a new space can be created on: this computer first, then every known
+  // machine (union of `hc machine ls`, Herdr's machines() and open spaces, all
+  // non-temporary), sorted by name. Includes hosts that have no open spaces yet.
+  spaceHosts() {
+    const names = new Set();
+    for (const name of this.machineRecords.keys()) if (name) names.add(name);
+    for (const m of machines()) if (m?.name) names.add(m.name);
+    for (const s of spaces()) if (s.machine) names.add(s.machine);
+    const ms = machines();
+    const hosts = [{ machine: null, connected: true, stateLabel: "" }];
+    for (const name of [...names].sort((a, b) => a.localeCompare(b))) {
+      const info = this.machineStateInfo(name);
+      const layout = ms.find((x) => x.name === name)?.layout;
+      const connected = this.machineRecords.has(name) ? info.connected : layout !== "unavailable";
+      hosts.push({
+        machine: name,
+        connected,
+        stateLabel: connected ? "" : (info.label || (layout === "unavailable" ? "unreachable" : "")),
+      });
+    }
+    return hosts;
+  }
+
+  spaceActions() {
+    return this.spaceHosts().map((h) => {
+      const m = h.machine;
+      const label = m ? `New space on ${m}` : "New space";
+      const fields = m
+        ? [
+            { text: label, weight: 1.8 },
+            { text: `new space on ${m}`, weight: 1.8 },
+            { text: `new ${m}`, weight: 1.4 },
+            { text: `create space on ${m}`, weight: 1.4 },
+            { text: m, weight: 0.9 },
+            { text: "new space", weight: 1.0 },
+            { text: "create add space host machine", weight: 0.8 },
+          ]
+        : [
+            { text: "New space", weight: 1.8 },
+            { text: "new space on this computer", weight: 1.6 },
+            { text: "new space", weight: 1.4 },
+            { text: "new local space", weight: 1.2 },
+            { text: "create space here", weight: 1.2 },
+            { text: "this computer local here", weight: 0.8 },
+          ];
+      return {
+        key: `action:new-space:${m ?? "local"}`,
+        type: "new-space",
+        machine: m,
+        label,
+        sub: m ? h.stateLabel : "This computer",
+        connected: h.connected,
+        fields,
+      };
+    });
   }
 
   // ---- destination building and row computation ----
@@ -680,6 +740,7 @@ export default class Jump extends View {
       key: dest.key, rowType: "dest", dest, pinSlot: dest.pinSlot ?? null,
       depth: 0, ...extra,
     });
+    const actionRow = (action) => ({ key: action.key, rowType: "action", action, label: action.label, depth: 0 });
     const header = (label, n) => ({ key: `header:${n}:${label}`, rowType: "header", label });
 
     if (this.viewMode === "agents") {
@@ -824,6 +885,11 @@ export default class Jump extends View {
         rows.push(header("Spaces", headerN++));
         for (const r of spaceRows) rows.push(r);
       }
+      const actions = this.spaceActions();
+      if (actions.length) {
+        rows.push(header("Actions", headerN++));
+        for (const a of actions) rows.push(actionRow(a));
+      }
       return { rows, destMap, data, query, mode: this.viewMode, pinned: pins.length };
     }
 
@@ -836,10 +902,22 @@ export default class Jump extends View {
       if (d.active) score += 20;
       scored.push({ row: destRow(d), score, label: d.label, kind: d.kind });
     }
+    const destCount = scored.length;
+    // New space action rows only join Spaces search on an explicit create-intent
+    // token (`new`, `create`, `add`, or `+…`) so plain space/host queries stay
+    // pure destinations. The prompt count stays destination-only.
+    const intent = query.toLowerCase().split(/\s+/).some((t) => t === "new" || t === "create" || t === "add" || t.startsWith("+"));
+    if (intent) {
+      for (const a of this.spaceActions()) {
+        const score = scoreFields(a.fields, query);
+        if (score === null) continue;
+        scored.push({ row: actionRow(a), score, label: a.label });
+      }
+    }
     scored.sort((a, b) => b.score - a.score || byName(a.label, b.label));
     return {
       rows: scored.map((s) => s.row), destMap, data, query,
-      resultCount: scored.length, totalCount: data.dests.length,
+      resultCount: destCount, totalCount: data.dests.length,
       mode: this.viewMode, pinned: pins.length,
     };
   }
@@ -918,6 +996,10 @@ export default class Jump extends View {
       this.setGroupExpanded(row.g, !this.isExpanded(row.g), cx);
       return;
     }
+    if (row.rowType === "action") {
+      this.performAction(row.action, cx);
+      return;
+    }
     if (row.rowType === "dest") this.jump(row.dest, cx);
   }
 
@@ -981,6 +1063,17 @@ export default class Jump extends View {
     if (row.rowType === "dest" && row.dest.kind === "space" && row.tree) {
       if (this.isSpaceExpanded(row.dest.s) !== expanded) this.setSpaceExpanded(row.dest.s, expanded, cx);
     }
+  }
+
+  // New space on a host (`machine: ""` = this computer, or a machine name).
+  // Close the picker first so Herdr's new space takes focus cleanly, and never
+  // touch jump.json. Herdr's own toast reports offline/login failures.
+  performAction(action, cx) {
+    if (!action || action.type !== "new-space" || this.leaving || this.closed) return;
+    this.leaving = true;
+    cx?.stop_propagation?.();
+    this.close();
+    run("space.new", { machine: action.machine || "" });
   }
 
   jump(dest, cx) {
@@ -1206,6 +1299,9 @@ export default class Jump extends View {
   pollSnapshot(cx) {
     if (this.closed || checking()) return;
     this.prunePins(cx);
+    if (this.viewMode !== "agents" && Date.now() - this.machineRefreshAt > 10_000) {
+      cx.spawn(async (cx2) => this.loadMachines(cx2));
+    }
     const bucket = Math.floor(Date.now() / 20000);
     if (bucket !== this.durBucket) {
       this.durBucket = bucket;
@@ -1359,7 +1455,32 @@ export default class Jump extends View {
       .when(!local, (el) => el.child(div().w(6).h(6).flex_none().rounded(3).bg(row.connected ? t.ansi2 : t.dim)))
       .when(!!row.stateLabel, (el) => el.child(div().flex_none().text_size(10.5).text_color(t.dim).child(row.stateLabel)))
       .child(div().flex_1().min_w(0))
-      .child(div().flex_none().text_size(10.5).text_color(t.dim).child(`${row.count} space${row.count === 1 ? "" : "s"}`));
+      .child(div().flex_none().text_size(10.5).text_color(t.dim).child(`${row.count} space${row.count === 1 ? "" : "s"}`))
+      .when(Boolean(row.connected), (el) => el.child(
+        h_flex().id(`jump-machine-new-${row.machineKey || "local"}`).w(20).h(20).flex_none().rounded(4)
+          .items_center().justify_center().cursor_pointer().text_color(t.muted)
+          .hover((s) => s.bg(t.hover).text_color(t.foreground))
+          .tooltip(`New space on ${row.label}`)
+          .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+          .on_click((_e, cx) => this.performAction({ type: "new-space", machine: row.machineKey || null }, cx))
+          .child(svg("mods/workspace-chrome/plus.svg").size(11).flex_none())
+      ));
+  }
+
+  actionRowEl(t, row, selected) {
+    const a = row.action;
+    return this.rowShell(t, row, selected, (r, cx2) => {
+      if (this.renaming || Date.now() - this.renameBlurAt < 150) return;
+      this.activateRow(r, cx2);
+    })
+      .child(h_flex().w(18).flex_none().justify_center()
+        .child(svg("mods/workspace-chrome/plus.svg").size(14).flex_none().text_color(selected ? t.accent : t.muted)))
+      .child(h_flex().flex_1().min_w(0).items_center().gap(10)
+        .child(div().flex_none().max_w("60%").truncate().text_size(13).text_color(t.foreground).when(selected, (y) => y.font_semibold()).child(a.label))
+        .when(!!a.sub, (y) => y.child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.muted).child(a.sub)))
+        .when(!a.sub, (y) => y.child(div().flex_1()))
+      )
+      .when(Boolean(a.machine), (el) => el.child(this.machineChip(t, a.machine)));
   }
 
   repoRowEl(t, row, selected, cx) {
@@ -1440,6 +1561,26 @@ export default class Jump extends View {
       }
       if (g.spaces.length > 10) children.push(dim(`+${g.spaces.length - 10} more`, 11));
       children.push(this.metaRow(t, "Machine", g.spaces[0]?.machine || "This computer"));
+    } else if (row.rowType === "action") {
+      const a = row.action;
+      const mName = a.machine || null;
+      const f = focused();
+      const fSpace = f?.space ? spaces().find((s) => s.id === f.space) : spaces().find((s) => s.active);
+      const sameMachine = (fSpace?.machine ?? null) === mName;
+      const rawFolder = sameMachine ? (f?.cwd || fSpace?.folder || "") : "";
+      const folderValue = mName
+        ? (rawFolder || "~")
+        : tilde(rawFolder || this.userHome || "~", this.userHome || "");
+      children.push(section("New space"));
+      children.push(title(a.label));
+      children.push(dim(a.machine ? `Creates a space on ${a.machine}` : "Creates a space on this computer", 11));
+      children.push(div().h(1).flex_none().bg(t.border).my(4));
+      for (const r of [
+        meta("Machine", mName || "This computer"),
+        meta("Folder", folderValue),
+      ]) if (r) children.push(r);
+      children.push(dim("Opens with the default shell in a new tab.", 11));
+      children.push(dim("Same-machine folder, else machine home.", 11));
     } else if (dest) {
       if (dest.kind === "space") {
         const s = dest.s;
@@ -1544,6 +1685,7 @@ export default class Jump extends View {
       if (sel) selectedKid = kids.length;
       if (row.rowType === "header") kids.push(row.machineHeader ? this.machineHeaderEl(t, row, i > 0 && m.rows[i - 1].rowType !== "header") : this.headerRowEl(t, row));
       else if (row.rowType === "repo") kids.push(this.repoRowEl(t, row, sel, cx));
+      else if (row.rowType === "action") kids.push(this.actionRowEl(t, row, sel));
       else kids.push(this.destRowEl(t, row, sel, cx));
     });
 
@@ -1574,7 +1716,7 @@ export default class Jump extends View {
       ? h_flex().flex_none().h(FOOT_H).px(12).gap(8).items_center().bg(t.background).border_t_1().border_color(t.border).text_size(11).text_color(t.accent).child(this.note)
       : h_flex().flex_none().h(FOOT_H).px(12).gap(12).items_center().bg(t.background).border_t_1().border_color(t.border).text_size(11)
         .child(hint(t, "↑↓", "move"))
-        .child(hint(t, "↵", inAgents ? "focus" : "jump"))
+        .child(hint(t, "↵", inAgents ? "focus" : (m.selected?.rowType === "action" ? "create" : "jump")))
         .child(hint(t, "⇥", inAgents ? "spaces" : "agents"))
         .when(!inAgents && !m.query, (el) => el.child(hint(t, "←→", "fold")))
         .child(hint(t, "^r", inAgents ? "rename tab" : "rename"))

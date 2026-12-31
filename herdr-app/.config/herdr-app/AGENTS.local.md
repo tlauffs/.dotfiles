@@ -159,13 +159,34 @@ Lasting personal notes only; Herdr never overwrites this file.
   shown by subtle vertical indent-guide hairlines (1px `t.foreground` at 14%
   alpha so they stay subtle over hover/selection, `gap(0)` list, `depth` guide
   slots) rather than ASCII tree connectors; pins/recents do not remove tree
-  rows, and no action/create rows anywhere in browse or search — creation
-  uses ctrl-shift-n / ctrl-shift-t / ctrl-shift-p palette). Space rows
+  rows). Space rows
   with tabs have a chevron to fold their tabs/agents without jumping; `←`/`→`
   collapse/expand the selected repo or space row with an empty prompt (Enter
-  toggles repo rows, jumps on space rows); fold state is per open session. Search results are flat score-ranked rows (no machine headers) covering
-  all spaces, tabs and agents: label then adjacent brighter path/
-  breadcrumb (`sub`), with an accent server-icon machine chip on remote
+  toggles repo rows, jumps on space rows); fold state is per open session.
+  At the bottom of Spaces browse is an **Actions** section of New space rows
+  per host (added 2026-12-31): `New space` (`This computer` sub, `machine: null`)
+  plus `New space on <m>` for every non-temporary machine (union of `hc machine
+  ls` non-temp records, `machines()` and `spaces()` `s.machine`, so hosts with
+  zero open spaces are listed too; `hc machine ls` refreshes every 10s in
+  Spaces mode). Machine header dividers (`This computer` and connected remote
+  hosts) also have a small `+` button on the right (omitted when offline) that
+  creates a space on that machine; headers themselves stay non-selectable
+  (`rowType: "header"`) and header clicks/Enter do nothing. Action rows are
+  `rowType: "action"` with keys `action:new-space:local` / `action:new-space:<m>`,
+  selectable by arrows/Enter/click, preview shows `New space` metadata (Machine,
+  Folder, no terminal snapshot) and footer `↵ create`. Creating runs
+  `performAction` which guards `leaving`/`closed` (no double-create), closes the
+  picker, then synchronously calls `run("space.new", { machine: m || "" })` —
+  always explicit `machine` (`""` for local, never the focused space's machine),
+  no `name`/`folder` override (Herdr auto-names and uses focused folder on same
+  machine else host home, shows space at once, native toast on failure), never
+  writes `jump.json`. In Spaces search, action rows appear **only** when the
+  query has a create-intent token (`new`, `create`, `add` or a `+…` token, e.g.
+  `new hetzner`); plain `space` or host searches return destinations only, and
+  `results / total` always counts destinations only. There is no `New tab`
+  action row. Plain space search results are flat score-ranked rows (no machine
+  headers) covering all spaces, tabs and agents: label then adjacent brighter
+  path/breadcrumb (`sub`), with an accent server-icon machine chip on remote
   rows.
 - Preview shows metadata plus a bottom-anchored text snapshot of the chosen
   space/tab/agent terminal (`terminalRows` 96 rows, `hc read --lines 96`
@@ -182,18 +203,22 @@ Lasting personal notes only; Herdr never overwrites this file.
   are serialized/retried and awaited before jump closes the popup.
 - Bindings: global `ctrl-shift-k` → `mod.open:better-picker` (replaces picker), leader
   `ctrl+b` then `h` or `s` → `mod.open:better-picker` (both entries in
-  `mods/tmux-prefix/main.js`). Ad hoc `herdr-app do mod.open --name jump`.
+  `mods/tmux-prefix/main.js`). Ad hoc `herdr-app do mod.open --name better-picker`.
 - Disclosure: no network. Runs `git rev-parse --path-format=absolute
   --git-common-dir --show-toplevel` per space (live pane cwd, fallback space
   folder; on that space's machine, 8s timeout), `hc machine ls --json`,
   `hc read`, and Herdr's `terminalRows`. Reads/writes `jump.json` in Herdr app home and updates
   Herdr's shared `space.colors` via `setShared`; uses shipped
-  `workspace-chrome` SVGs. Check
+  `workspace-chrome` SVGs. Runs Herdr's `space.new { machine }` (local `""` or
+  machine name) only when the person activates a New space action row or clicks
+  a machine header `+`. Check
   passes (`herdr-app check mods/better-picker`; no warnings).
-- Publish recipe assets in `~/Projects/herdr-mods`: `jump/RECIPE.md`,
+- Publish recipe assets in `~/Projects/herdr-mods`: `better-picker/RECIPE.md`,
   `better-picker/keys.json`, `better-picker/preview.png`, `better-picker/preview-agents.png`,
   `better-picker/mods/better-picker/{main.js,mod.json}` (`main.js`/`mod.json` mirror
   the stowed dotfiles copies byte-for-byte). Store file stays `jump.json` in app home.
+  Repo layout, `.dotfiles` stow mirror rules and code-style basics are documented in
+  `~/Projects/herdr-mods/AGENTS.md`.
 
 ## Copy mode (`mods/copy-mode/`) — tmux's `prefix+[`, ported
 

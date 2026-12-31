@@ -119,7 +119,8 @@ Lasting personal notes only; Herdr never overwrites this file.
   machines). Search results are flat breadcrumb rows.
 - Preview shows metadata plus a text snapshot of the chosen space/tab/agent
   terminal (`terminalRows` 60 rows, `hc read --lines 40` fallback), refreshed
-  on selection (no live terminal embed).
+  live every 300 ms while open (fallback reads throttled to 700 ms, no live
+  terminal embed).
 - Pins and recents persist in `~/.config/herdr-app/jump.json` (new schema:
   `{pins:[{slot,key,kind,label}],recents:[...]}`; not the old `hints.json`).
   Pins keep their slot; recents keep latest 12, show first 6. Store writes

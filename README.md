@@ -10,6 +10,7 @@ git pull --recurse-submodules
 ## GNU Stow (Manage .dotfiles/Symlinks)
 - install (apt): sudo apt install stow build-essential
 - symlink all dotfiles: `stow fastfetch fish kitty nvim scripts tmux wallpapers gtk herdr herdr-app pi`
+- for `herdr-app` on a fresh machine (stowed `herdr-nvim` needs real mod dirs for its `.cache`): `mkdir -p ~/.config/herdr-app/mods/herdr-nvim/bin ~/.config/herdr-app/mods/herdr-nvim-header && stow --no-folding herdr-app`
 - cleanup all symlinks : `stow -D .` 
 
 ## Install

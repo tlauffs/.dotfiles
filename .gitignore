@@ -26,3 +26,4 @@ herdr-app/.config/herdr-app/mods/**/gpui-kit.d.ts
 herdr-app/.config/herdr-app/mods/**/herdr.d.ts
 herdr-app/.config/herdr-app/mods/**/jsconfig.json
 herdr-app/.config/herdr-app/mods/**/tsconfig.json
+herdr-app/.config/herdr-app/mods/**/.cache/

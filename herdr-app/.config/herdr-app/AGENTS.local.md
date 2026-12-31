@@ -113,14 +113,17 @@ Lasting personal notes only; Herdr never overwrites this file.
   tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
   that pin slot.
 - Empty prompt shows Pinned (digit slots 1–9), Recent (latest 6, excluding
-  pins), Spaces (full tree: repo groups unfolded by default with main
-  checkout/worktree tags, top-level spaces tagged `space`, tabs nested under
-  each space, agents nested under their tab; monospace connectors and icons
-  show hierarchy; pins/recents do not remove tree rows), then Actions (new
-  tab, new space here/on connected machines). Space rows with tabs have a
-  chevron to fold their tabs/agents without jumping (`←`/`→` collapse/expand
-  the selected repo or space row with an empty prompt; fold state is per
-  open session). Search results are flat breadcrumb rows covering all
+  pins), Spaces (full tree: when any space is remote, non-selectable
+  non-folding machine label/divider headers `This computer` and `<machine>`
+  with monitor/server icon and connection dot group the spaces first; arrow
+  keys skip them. Otherwise no machine headers. Repo groups unfolded by
+  default with main checkout/worktree tags, top-level spaces tagged `space`,
+  tabs nested under each space, agents nested under their tab; monospace
+  connectors and icons show hierarchy; pins/recents do not remove tree rows),
+  then Actions (new tab, new space here/on connected machines). Space rows
+  with tabs have a chevron to fold their tabs/agents without jumping; `←`/`→`
+  collapse/expand the selected repo or space row with an empty prompt (Enter
+  toggles repo rows, jumps on space rows); fold state is per open session. Search results are flat breadcrumb rows covering all
   spaces, tabs, agents and actions.
 - Preview shows metadata plus a bottom-anchored text snapshot of the chosen
   space/tab/agent terminal (`terminalRows` 96 rows, `hc read --lines 96`

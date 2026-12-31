@@ -117,8 +117,11 @@ Lasting personal notes only; Herdr never overwrites this file.
   checkout/worktree tags, top-level spaces tagged `space`, tabs nested under
   each space, agents nested under their tab; monospace connectors and icons
   show hierarchy; pins/recents do not remove tree rows), then Actions (new
-  tab, new space here/on connected machines). Search results are flat
-  breadcrumb rows covering all spaces, tabs, agents and actions.
+  tab, new space here/on connected machines). Space rows with tabs have a
+  chevron to fold their tabs/agents without jumping (`←`/`→` collapse/expand
+  the selected repo or space row with an empty prompt; fold state is per
+  open session). Search results are flat breadcrumb rows covering all
+  spaces, tabs, agents and actions.
 - Preview shows metadata plus a bottom-anchored text snapshot of the chosen
   space/tab/agent terminal (`terminalRows` 96 rows, `hc read --lines 96`
   fallback), filling the full-height preview pane; refreshed live every

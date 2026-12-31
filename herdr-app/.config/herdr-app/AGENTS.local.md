@@ -122,7 +122,11 @@ Lasting personal notes only; Herdr never overwrites this file.
   title, `space › tab · program`, remote machine chip and time-in-state
   (`since`) with live terminal preview; typing in Agents mode searches
   agents only. Footer shows `⇥ agents`/`⇥ spaces` and `↵ focus` in Agents
-  mode.
+  mode. `^p` is mode-aware: Spaces mode uses jump slot pins in `jump.json`
+  (with `1–9` empty-prompt slot jumps), while Agents mode toggles Herdr's
+  native `terminal.pin` agent pin (shown as a small pin icon, sorted first
+  inside its status section, no separate Pinned section) and digits type
+  into the filter.
 - Empty prompt shows Pinned (digit slots 1–9), Recent (latest 6, excluding
   pins), Spaces (full tree: when any space is remote, non-selectable
   non-folding machine label/divider headers `This computer` and `<machine>`

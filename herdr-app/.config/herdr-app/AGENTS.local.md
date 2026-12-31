@@ -295,11 +295,19 @@ Useful lessons from that experiment:
   surface (`hyprctl eval 'hl.dispatch(hl.dsp.send_shortcut({ mods = "ALT", key = "e", win = "address:<herdr win>" }))'`)
   triggered it fine. Don't assume `alt-e` (or other Alt+letter) works physically
   without testing for level-3 characters first.
-- **Stowing multi-file Herdr mods:** Herdr's module loader rejects relative
-  imports (`./lib.js`) when the files are symlinks outside the mod's folder
-  ("resolves outside the application directory"). Single-file `main.js` mods
-  (`tmux-prefix`, `better-picker`, `wt`, `copy-mode`) stow fine; multi-file mods
-  need a single-file esbuild bundle or real file copies. Also `fs/promises`
+- **Stowing multi-file Herdr mods (refined & verified live 2026-12-31):** Herdr's
+  module sandbox root is the mod's own canonical folder. Relative `./` imports
+  work fine inside a whole-folder stow symlink (`mods/my-mod` → `.dotfiles/.../my-mod`
+  importing `./lib.js` or `./sub/x.js` tested OK in both `herdr-app check` and a
+  live window). What fails is resolving OUTSIDE that canonical mod folder:
+  `../other-mod/x.js` (even inside `appHome`) or a `./lib.js` that is itself an
+  individual symlink to a file outside the folder (error ``module `./lib.js`
+  resolves outside the application directory `<mod folder>` ``), or a symlinked
+  `main.js` entry pointing outside the folder so `./…` can't be found under
+  `mods/<name>`. `herdr-nvim`'s generation-folder layout (`gen/<id>/` + pointer
+  files) was that case — normal single-folder multi-file mods work with plain
+  stow folder symlinks without esbuild bundling. Non-JS scripts run by path
+  (`${HERDR_APP_HOME}/mods/<name>/script.sh`) work through symlinks too. Also `fs/promises`
   writes are a `cap-std` sandbox rooted at `appHome`, so writing `.cache` inside
   `mods/<name>/` needs `<name>` itself to be a real directory (not a folder
   symlink into `.dotfiles`) via `stow --no-folding` with pre-created real dirs.

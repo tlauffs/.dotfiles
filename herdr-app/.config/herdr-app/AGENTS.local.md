@@ -117,10 +117,12 @@ Lasting personal notes only; Herdr never overwrites this file.
   non-folding machine label/divider headers `This computer` and `<machine>`
   with monitor/server icon and connection dot group the spaces first; arrow
   keys skip them. Otherwise no machine headers. Repo groups unfolded by
-  default with main checkout/worktree tags, top-level spaces tagged `space`,
-  tabs nested under each space, agents nested under their tab; monospace
-  connectors and icons show hierarchy; pins/recents do not remove tree rows),
-  then Actions (new tab, new space here/on connected machines). Space rows
+  default; spaces shown as 9px colored dots (branch icon on non-main
+  worktrees, quiet text-only `main`/`worktree` labels, lone spaces untagged),
+  tabs nested under each space, agents nested under their tab; hierarchy
+  shown by subtle vertical indent-guide hairlines (`t.raised`, `depth` guide
+  slots) rather than ASCII tree connectors; pins/recents do not remove tree
+  rows), then Actions (new tab, new space here/on connected machines). Space rows
   with tabs have a chevron to fold their tabs/agents without jumping; `←`/`→`
   collapse/expand the selected repo or space row with an empty prompt (Enter
   toggles repo rows, jumps on space rows); fold state is per open session. Search results are flat score-ranked rows (no machine headers) covering

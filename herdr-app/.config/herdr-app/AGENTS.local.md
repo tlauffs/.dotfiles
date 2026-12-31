@@ -112,6 +112,10 @@ Lasting personal notes only; Herdr never overwrites this file.
   Enter jumps, Esc closes, ctrl+p toggles pin, ctrl+d closes the selected
   tab/agent's tab (stays open). Single digit 1–9 with empty prompt jumps to
   that pin slot.
+- `Ctrl+R` renames the selected destination via Herdr's native rename prompt
+  (jump closes first, then runs `space.rename`/`tab.rename` without `name`):
+  space rows rename the space, tab rows rename the tab, agent rows rename
+  their tab (`^r rename tab` in Agents footer); repo rows show a note.
 - Two modes via `Tab` inside the picker or clickable `Spaces N | Agents N`
   segmented switch at top right (`this.viewMode`, always opens in Spaces;
   `Tab` keeps prompt focused and keeps current query; a red dot on Agents
@@ -138,11 +142,12 @@ Lasting personal notes only; Herdr never overwrites this file.
   shown by subtle vertical indent-guide hairlines (1px `t.foreground` at 14%
   alpha so they stay subtle over hover/selection, `gap(0)` list, `depth` guide
   slots) rather than ASCII tree connectors; pins/recents do not remove tree
-  rows), then Actions (new tab, new space here/on connected machines). Space rows
+  rows, and no action/create rows anywhere in browse or search — creation
+  uses ctrl-shift-n / ctrl-shift-t / ctrl-shift-p palette). Space rows
   with tabs have a chevron to fold their tabs/agents without jumping; `←`/`→`
   collapse/expand the selected repo or space row with an empty prompt (Enter
   toggles repo rows, jumps on space rows); fold state is per open session. Search results are flat score-ranked rows (no machine headers) covering
-  all spaces, tabs, agents and actions: label then adjacent brighter path/
+  all spaces, tabs and agents: label then adjacent brighter path/
   breadcrumb (`sub`), with an accent server-icon machine chip on remote
   rows.
 - Preview shows metadata plus a bottom-anchored text snapshot of the chosen

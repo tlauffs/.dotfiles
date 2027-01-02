@@ -26,6 +26,8 @@ const SNAP_POLL_MS = 300;
 const SNAP_FALLBACK_MS = 700;
 const SNAP_LINES = 96;
 
+let tabBindingsBound = false;
+
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const WORDS = { working: "working", blocked: "needs you", done: "finished", idle: "idle" };
 const AGENT_RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
@@ -265,6 +267,15 @@ export default class Jump extends View {
     this.scroll = ScrollHandle.new();
     this.handle = cx.focus_handle();
     this.handle.focus();
+    // Bind Tab as an action: GPUI focus traversal otherwise consumes it before
+    // on_key_down and blurs the prompt Input.
+    if (!checking() && !tabBindingsBound) {
+      cx.bind_keys([
+        { keystroke: "tab", action: "better-picker.toggle-view", context: "BetterPicker" },
+        { keystroke: "shift-tab", action: "better-picker.toggle-view", context: "BetterPicker" },
+      ]);
+      tabBindingsBound = true;
+    }
     this.input = InputState.new({ placeholder: "Jump to space, worktree, tab or agent…" });
     this.suppressChange = false;
     this.input.on("change", (_e, cx) => {
@@ -1012,6 +1023,13 @@ export default class Jump extends View {
     cx.notify();
   }
 
+  handleTab(cx) {
+    if (this.closed) return;
+    if (this.renaming) this.commitRename(cx);
+    else this.setViewMode(this.viewMode === "agents" ? "spaces" : "agents", cx);
+    cx.stop_propagation();
+  }
+
   setViewMode(mode, cx) {
     if (mode !== "spaces" && mode !== "agents") return;
     if (this.viewMode !== mode) {
@@ -1236,7 +1254,7 @@ export default class Jump extends View {
       return;
     }
     if (this.renaming) {
-      if (k === "tab") { cx.stop_propagation(); this.commitRename(cx); }
+      if (k === "tab") { this.handleTab(cx); return; }
       else if (k === "escape") { cx.stop_propagation(); this.cancelRename(cx); }
       else if (k === "down" || k === "up") cx.stop_propagation();
       return;
@@ -1248,8 +1266,7 @@ export default class Jump extends View {
     if (k === "down") { this.move(1, cx); cx.stop_propagation(); return; }
     if (k === "up") { this.move(-1, cx); cx.stop_propagation(); return; }
     if (k === "tab" && !m.control && !m.alt && !m.platform) {
-      this.setViewMode(this.viewMode === "agents" ? "spaces" : "agents", cx);
-      cx.stop_propagation();
+      this.handleTab(cx);
       return;
     }
     if (!this.query && this.viewMode !== "agents" && k === "left") { this.setSelectedExpanded(false, cx); cx.stop_propagation(); return; }
@@ -1729,7 +1746,9 @@ export default class Jump extends View {
       .child(listArea)
       .child(footer);
 
-    const panel = v_flex().id("jump").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx))
+    const panel = v_flex().id("jump").key_context("BetterPicker").track_focus(this.handle)
+      .on_action("better-picker.toggle-view", (_e, cx) => this.handleTab(cx))
+      .on_key_down((e, cx) => this.key(e, cx))
       .w(size.w).h(size.h).min_h(0).rounded(12).overflow_hidden().shadow_2xl()
       .bg(t.background).border_1().border_color(t.border).text_size(13)
       .child(

@@ -136,7 +136,12 @@ Lasting personal notes only; Herdr never overwrites this file.
   { mode: "agents" }` opens straight in Agents mode; `props.select` sets
   initial row key;
   `Tab` keeps prompt focused and keeps current query; a red dot on Agents
-  warns when agents have status `blocked` / need you). Agents mode is a
+  warns when agents have status `blocked` / need you). `Tab`/`Shift+Tab` are
+  bound once per runtime via `cx.bind_keys` under key context `BetterPicker`
+  and handled by the panel's `.on_action("better-picker.toggle-view")`: GPUI
+  focus traversal otherwise eats bare Tab before `on_key_down`, blurring the
+  prompt so later typing stopped working (fixed 2027-01-02, verified in
+  isolated Herdr 0.1.21). Agents mode is a
   priority-sorted agent dashboard (`Needs you`, `Done`, `Working`, `Idle`
   non-selectable headers using Herdr's `blocked > done > working > idle`
   rank, pinned then recent `seq` inside a section) showing status glyph,

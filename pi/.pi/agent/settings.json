@@ -1,0 +1,31 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "strata",
+  "defaultModel": "qwen4-35b-a3b-compact",
+  "defaultThinkingLevel": "minimal",
+  "theme": "dotfiles",
+  "editorPaddingX": 1,
+  "hideThinkingBlock": false,
+  "defaultTools": [
+    "+grep",
+    "+find",
+    "+ls"
+  ],
+  "defaultProjectTrust": "ask",
+  "enableAnalytics": false,
+  "packages": [
+    "npm:pi-subagents",
+    "npm:pi-web-access",
+    "npm:@juicesharp/rpiv-todo",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:cc-safety-net"
+  ],
+  "lastChangelogVersion": "1.12.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
+  }
+}
+
+
+

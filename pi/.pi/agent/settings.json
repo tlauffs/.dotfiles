@@ -18,14 +18,13 @@
     "npm:pi-web-access",
     "npm:@juicesharp/rpiv-todo",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:cc-safety-net"
+    "npm:cc-safety-net",
+    "npm:pi-context-view"
   ],
   "lastChangelogVersion": "1.12.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.11.1"
   }
 }
-
-
-
